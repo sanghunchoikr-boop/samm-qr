@@ -283,6 +283,8 @@ function drawLinks(){const c=$('#links');if(!c)return;c.innerHTML=links.length?l
 /* ---------------- config & sync ---------------- */
 let cfg=LS.get('sammqr_cfg',{}),q=LS.get('q3_queue',[]),feed=LS.get('q3_feed',[]);
 const online=()=>navigator.onLine&&!!cfg.url;
+const NOCFG='이 단말은 아직 시트 연동이 안 되어 있습니다 → 설정 탭에서 주소·접속 키를 넣거나 설정 QR을 스캔하세요 · Equipo sin configurar: vaya a Ajustes';
+const offMsg=w=>!cfg.url?NOCFG:w;
 function head(){$('#whoTxt').textContent=(cfg.dev||'단말 미설정')+(cfg.who?' · '+cfg.who:'')+(q.length?` · 미전송 ${q.length}건`:'');$('#net').className='dot '+(!cfg.url?'':navigator.onLine?'on':'off')}
 function showCfg(){$('#sUrl').value=cfg.url||'';$('#sTok').value=cfg.tok||'';$('#sDev').value=cfg.dev||'';$('#sWho').value=cfg.who||'';head()}
 const saveCfg=()=>{LS.set('sammqr_cfg',cfg);head()};
@@ -303,7 +305,7 @@ async function flush(){
 async function sendNow(t){
   t.uid=uidGen();t.at=nowStr();t.who=cfg.who||'';
   const f={uid:t.uid,at:t.at,stage:t.stage,id:t.id||'',qty:t.qty??'',res:'q',msg:'전송 대기 · Pendiente'};feed.unshift(f);feed=feed.slice(0,300);LS.set('q3_feed',feed);
-  if(!cfg.url){f.res='no';f.msg='설정 탭에서 시트 연동을 먼저 하세요';renderFeed();return {ok:false,msg:f.msg,local:1}}
+  if(!cfg.url){f.res='no';f.msg=NOCFG;renderFeed();return {ok:false,msg:f.msg,local:1}}
   if(!navigator.onLine||q.length){q.push(t);LS.set('q3_queue',q);renderFeed();head();flush();return {ok:null,msg:'오프라인 — 연결되면 자동 전송·판정',queued:1}}
   try{const j=await api({action:'tx',rows:[t]});const r=j.res[0];
     f.res=r.ok?(r.warn?'warn':'ok'):'no';f.msg=[r.msg,r.warn].filter(Boolean).join(' / ');if(r.lot)f.id=r.lot.id;LS.set('q3_feed',feed);renderFeed();return r}
@@ -374,7 +376,7 @@ async function work(c){
 }
 async function create(){
   const S=stage,btn=$('#go');
-  if(!online()){show({ok:false,msg:'Lot 번호 발행은 온라인에서만 가능합니다 · Requiere conexión'});return}
+  if(!online()){show({ok:false,msg:offMsg('인터넷 연결이 끊겨 있습니다. Lot 번호 발행은 온라인에서만 가능합니다 · Sin internet')});return}
   const n=Math.max(1,Math.min(100,parseInt(P.f_cnt||'1')||1)),qty=+P.f_qty;
   if(!P.f_pn||!(qty>0)){show({ok:false,msg:'품번과 수량을 입력하세요'});return}
   const rows=Array.from({length:n},()=>({uid:uidGen(),at:nowStr(),who:cfg.who||'',stage:S,kind:P.f_kind,pn:P.f_pn,qty,ref:P.f_ref||'',links:S==='PRD'?[...links]:undefined}));
@@ -410,7 +412,7 @@ $('#photo').onchange=e=>{const f=e.target.files[0];if(!f)return;const img=new Im
 /* ---------------- lookup ---------------- */
 async function find(){
   const id=$('#findIn').value.trim();if(!id)return;
-  if(!online()){$('#findCard').innerHTML='<div class="card no"><div class="msg">조회는 온라인에서만 가능합니다</div></div>';return}
+  if(!online()){$('#findCard').innerHTML='<div class="card no"><div class="msg">'+esc(offMsg('인터넷 연결이 끊겨 있습니다 · Sin internet'))+'</div></div>';return}
   $('#findCard').innerHTML='<div class="card"><div class="verdict">조회 중…</div></div>';
   try{const j=await api({action:'lookup',id});const L=j.lot;
     if(!L){$('#findCard').innerHTML=`<div class="card no"><div class="verdict">미등록</div><div class="big">${esc(id)}</div><div class="msg">등록되지 않은 ID입니다</div></div>`}
@@ -461,7 +463,7 @@ let manual=[];
 function genManual(){const n=Math.max(1,Math.min(200,+$('#lcnt').value||1)),base=$('#lid').value.trim()||'A-01-01';manual=Array.from({length:n},(_,k)=>({ty:$('#lty').value,id:bump(base,k),date:today()}));drawLabel($('#label'),manual[0]);const sh=$('#lsheet');sh.innerHTML='';if(n>1)manual.slice(0,24).forEach(l=>sh.appendChild(canvasOf(l)))}
 $('#lf').onsubmit=e=>{e.preventDefault();genManual()};$('#lty').onchange=()=>{$('#lid').value=$('#lty').value==='LOC'?'A-01-01':'PLT-'+today().replaceAll('-','')+'-01';genManual()};
 $('#lprint').onclick=()=>{if(!manual.length)genManual();printLabels(manual)};
-$('#reBtn').onclick=async()=>{const id=$('#reId').value.trim();if(!id)return;if(!online()){toast('재발행은 온라인에서 가능');return}
+$('#reBtn').onclick=async()=>{const id=$('#reId').value.trim();if(!id)return;if(!online()){toast(offMsg('인터넷 연결이 끊겨 있습니다'));return}
   try{const j=await api({action:'lookup',id});if(!j.lot){toast('미등록 ID');return}const l=labOf(j.lot);drawLabel($('#label'),l);manual=[l];$('#lsheet').innerHTML='';toast('미리보기 완료 — 인쇄를 누르세요')}catch(e){toast('조회 실패')}};
 
 /* ---------------- misc ---------------- */
