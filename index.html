@@ -6,376 +6,474 @@
 <title>SAMM QR 스테이션</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<style>
-/* VOICE: 공장 현장 단말기 — 명확, 큰 글자, 장갑 낀 손가락도 누를 수 있게
-   IDEA: 현장 라벨 프린터 + 스캐너 단말(control room)
-   PICTURE: 실제 출력될 라벨 미리보기 / 스캔 결과 판독창
-   COLOUR and TYPE: steel 패널, 검정, 흰색, 알람 레드 / Inter Tight + Inter
-   LAYOUT: 탭 2개(생성·인식), 좌 입력 · 우 라벨, 600px 이하 세로 적층 */
-:root{color-scheme:light dark;--bg:light-dark(#d5dbe0,#16191c);--panel:light-dark(#fff,#1f2327);--ink:light-dark(#0b0d0f,#eef1f3);--mute:light-dark(#4f5961,#9aa5ad);--line:light-dark(#b9c1c8,#343a40);--red:#e8251a;--ok:light-dark(#0b7a3b,#3fd17f)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
-h1,h2{font-family:"Inter Tight",Inter,sans-serif;margin:0;line-height:1.1}
-h1{font-size:clamp(24px,4vw,34px)}h2{font-size:19px;margin-bottom:12px}
-header{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between;padding:20px max(4vw,16px) 0;max-width:1240px;margin:auto}
-header p{margin:4px 0 0;color:var(--mute);font-size:14px}
-.tabs{display:flex;gap:6px}
-.tabs button{border:0;border-radius:10px 10px 0 0;background:transparent;color:var(--mute);padding:12px 20px;font:600 16px Inter;cursor:pointer;min-height:44px}
-.tabs button[aria-selected=true]{background:var(--panel);color:var(--ink);box-shadow:inset 0 3px 0 var(--red)}
-main{max-width:1240px;margin:auto;padding:0 max(4vw,16px) 40px}
-.view{background:var(--panel);border-radius:0 12px 12px 12px;padding:clamp(16px,3vw,28px);display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:28px}
-.view[hidden]{display:none}
-label{display:block;font-size:13px;font-weight:600;color:var(--mute);margin:12px 0 4px}
-input,select{width:100%;font:16px Inter;padding:10px 12px;border:1.5px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);min-height:44px}
-input:focus,select:focus,button:focus-visible{outline:3px solid var(--red);outline-offset:1px}
-.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 12px}
-.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
-.b{border:0;border-radius:8px;padding:11px 18px;font:600 15px Inter;cursor:pointer;min-height:44px;background:var(--ink);color:var(--panel)}
-.b.alt{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line)}
-.b.red{background:var(--red);color:#fff}
-.stage{background:var(--bg);border-radius:10px;padding:16px;display:flex;flex-direction:column;gap:12px;align-items:center;justify-content:center;min-height:340px}
-#label{width:100%;max-width:620px;height:auto;background:#fff;border-radius:4px;box-shadow:0 2px 0 rgba(0,0,0,.08),0 12px 30px -12px rgba(0,0,0,.35)}
-.payload{font:13px ui-monospace,Consolas,monospace;color:var(--mute);overflow-wrap:anywhere;text-align:center}
-#sheet{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;width:100%}
-#sheet canvas{width:100%;background:#fff;border-radius:3px}
-.cam{position:relative;width:100%;aspect-ratio:4/3;background:#0b0d0f;border-radius:10px;overflow:hidden;display:grid;place-items:center}
-.cam video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.cam .aim{position:absolute;inset:18%;border:3px solid var(--red);border-radius:12px;box-shadow:0 0 0 999px rgba(0,0,0,.35)}
-.cam p{color:#cfd6db;text-align:center;padding:20px;font-size:15px;position:relative;margin:0}
-.read{width:100%;border-radius:10px;padding:16px;background:var(--panel);border:2px solid var(--line)}
-.read.ok{border-color:var(--ok)}.read.dup{border-color:var(--red)}
-.read .k{font:700 28px "Inter Tight";line-height:1.1;overflow-wrap:anywhere}
-.read dl{display:grid;grid-template-columns:7em minmax(0,1fr);gap:2px 10px;margin:10px 0 0;font-size:15px}
-.read dt{color:var(--mute)}.read dd{margin:0;overflow-wrap:anywhere}
-.tag{display:inline-block;font:600 13px Inter;padding:3px 10px;border-radius:99px;background:var(--ink);color:var(--panel);margin-bottom:6px}
-.tag.dup{background:var(--red);color:#fff}
-.log{grid-column:1/-1}
-table{width:100%;border-collapse:collapse;font-size:14px}
-th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
-th{color:var(--mute);font-weight:600;font-size:13px}
-td.n{text-align:right;white-space:nowrap}
-.empty{color:var(--mute);padding:16px 0}
-.hint{font-size:13px;color:var(--mute);margin:8px 0 0}
-#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--panel);padding:12px 18px;border-radius:10px;font-weight:600;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw}
-#toast.on{opacity:1}
-.scroll{overflow-x:auto}
-@media(max-width:760px){.view{grid-template-columns:minmax(0,1fr)}.view>.stage,.view>.scanpane{order:-1}}
-@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;color:var(--mute)}.stack td:empty{display:none}.tabs button{padding:12px 14px}}
-@media(prefers-reduced-motion:reduce){#toast{transition:none}}
-.sync{margin-top:16px;border:1.5px solid var(--line);border-radius:10px;padding:12px 14px}
-.sync summary{cursor:pointer;font-weight:600;min-height:28px}
-#syncSt{color:var(--mute);font-weight:500}
-#cfgQr{display:block;margin:12px auto 0;width:220px;height:220px;background:#fff;border-radius:6px}
-#cfgQr[hidden]{display:none}
-.prt{margin-top:18px;padding-top:6px;border-top:1px solid var(--line)}
-#print{display:none}
-@media print{
-  body>*:not(#print){display:none!important}
-  body{background:#fff;margin:0}
-  #print{display:block}
-  #print .pg{break-after:page;display:grid;align-content:start;justify-content:center}
-  #print .pg:last-child{break-after:auto}
-  #print img{display:block}
-}
-</style>
-<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js" crossorigin="anonymous"></script>
-<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js" crossorigin="anonymous"></script>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#e8251a">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="SAMM QR">
+<style>
+/* VOICE: 현장 단말 — 큰 글자, 한눈에 OK/차단, 장갑 낀 손가락
+   IDEA: 공장 스캐너 단말 + 라벨 프린터
+   PICTURE: 단계 선택판과 큰 판정 카드(초록 OK / 주황 경고 / 빨강 차단)
+   COLOUR and TYPE: steel 패널, 검정, 흰색, 알람 레드 / Inter Tight + Inter
+   LAYOUT: 탭 4개, 단계 버튼 4×2, 좌 입력 · 우 판정, 760px 이하 세로 적층 */
+:root{color-scheme:light dark;--bg:light-dark(#d5dbe0,#16191c);--panel:light-dark(#fff,#1f2327);--ink:light-dark(#0b0d0f,#eef1f3);--mute:light-dark(#4f5961,#9aa5ad);--line:light-dark(#b9c1c8,#343a40);--red:#e8251a;--ok:light-dark(#0b7a3b,#3fd17f);--warn:light-dark(#a45b00,#ffb547);--okbg:light-dark(#e3f5ea,#12301f);--warnbg:light-dark(#fff1dc,#3a2a10);--redbg:light-dark(#fde6e4,#3d1715)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;padding-bottom:env(safe-area-inset-bottom)}
+h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;margin:0;line-height:1.1}
+h1{font-size:clamp(22px,3.6vw,30px)}h2{font-size:19px;margin-bottom:10px}h3{font-size:16px}
+header{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:end;justify-content:space-between;padding:16px max(4vw,14px) 0;max-width:1240px;margin:auto}
+.who{font-size:13px;color:var(--mute);display:flex;gap:8px;align-items:center;margin-top:4px}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--mute);display:inline-block}.dot.on{background:var(--ok)}.dot.off{background:var(--red)}
+.tabs{display:flex;gap:4px;flex-wrap:wrap}
+.tabs button{border:0;border-radius:10px 10px 0 0;background:transparent;color:var(--mute);padding:12px 16px;font:600 15px Inter;cursor:pointer;min-height:44px}
+.tabs button[aria-selected=true]{background:var(--panel);color:var(--ink);box-shadow:inset 0 3px 0 var(--red)}
+main{max-width:1240px;margin:auto;padding:0 max(4vw,14px) 120px}
+.view{background:var(--panel);border-radius:0 12px 12px 12px;padding:clamp(14px,2.6vw,26px)}
+.view[hidden]{display:none}
+.stages{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:18px}
+.stages button{border:1.5px solid var(--line);background:var(--panel);color:var(--ink);border-radius:10px;padding:10px 8px;text-align:left;cursor:pointer;min-height:64px;font:600 15px Inter;display:flex;flex-direction:column;gap:2px}
+.stages button small{font-weight:500;color:var(--mute);font-size:12px}
+.stages button b{font:700 12px Inter;color:var(--mute)}
+.stages button.ex{border-style:dashed}
+.stages button[aria-pressed=true]{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+.stages button[aria-pressed=true] small,.stages button[aria-pressed=true] b{color:inherit;opacity:.75}
+.work{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:24px}
+label{display:block;font-size:13px;font-weight:600;color:var(--mute);margin:12px 0 4px}
+input,select,textarea{width:100%;font:16px Inter;padding:10px 12px;border:1.5px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);min-height:44px}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:3px solid var(--red);outline-offset:1px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 12px}
+.seg{display:flex;border:1.5px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{flex:1;border:0;background:transparent;color:var(--ink);font:600 15px Inter;min-height:44px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--panel)}
+.seg button.ng[aria-pressed=true]{background:var(--red);color:#fff}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.b{border:0;border-radius:8px;padding:11px 18px;font:600 15px Inter;cursor:pointer;min-height:44px;background:var(--ink);color:var(--panel)}
+.b.alt{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line)}
+.b.red{background:var(--red);color:#fff}
+.b:disabled{opacity:.5;cursor:default}
+.hint{font-size:13px;color:var(--mute);margin:8px 0 0}
+.scanbar{display:flex;gap:8px;align-items:stretch;margin-top:14px}
+.scanbar input{flex:1;font-size:17px;border-width:2px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{background:var(--bg);border-radius:99px;padding:4px 6px 4px 12px;font-size:14px;display:inline-flex;gap:6px;align-items:center}
+.chip button{border:0;background:transparent;color:var(--mute);font-size:18px;cursor:pointer;width:28px;height:28px}
+.card{border-radius:12px;padding:16px 18px;border:2px solid var(--line);background:var(--panel)}
+.card.ok{border-color:var(--ok);background:var(--okbg)}.card.warn{border-color:var(--warn);background:var(--warnbg)}.card.no{border-color:var(--red);background:var(--redbg)}
+.card .verdict{font:700 15px Inter;letter-spacing:.01em}
+.card.ok .verdict{color:var(--ok)}.card.warn .verdict{color:var(--warn)}.card.no .verdict{color:var(--red)}
+.card .big{font:700 clamp(22px,3.4vw,30px) "Inter Tight",Inter,sans-serif;overflow-wrap:anywhere;margin:4px 0}
+.card .msg{font-size:16px;font-weight:600}
+.card dl{display:grid;grid-template-columns:6.5em minmax(0,1fr);gap:2px 10px;margin:10px 0 0;font-size:14px}
+.card dt{color:var(--mute)}.card dd{margin:0;overflow-wrap:anywhere}
+.empty{color:var(--mute);padding:14px 0}
+.tot{display:flex;gap:16px;flex-wrap:wrap;margin:14px 0 6px;font-size:14px;color:var(--mute)}
+.tot b{font:700 22px "Inter Tight",Inter,sans-serif;color:var(--ink);display:block}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--mute);font-weight:600;font-size:13px}
+td.n{text-align:right;white-space:nowrap}
+.r-ok{color:var(--ok);font-weight:600}.r-warn{color:var(--warn);font-weight:600}.r-no{color:var(--red);font-weight:600}.r-q{color:var(--mute);font-weight:600}
+.badge{display:inline-block;padding:2px 10px;border-radius:99px;font:600 13px Inter;background:var(--bg)}
+.badge.가용,.badge.합격{background:var(--okbg);color:var(--ok)}.badge.보류,.badge.폐기{background:var(--redbg);color:var(--red)}.badge.검사대기{background:var(--warnbg);color:var(--warn)}.badge.출하{background:var(--ink);color:var(--panel)}
+.scroll{overflow-x:auto}
+.labels{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px;margin-top:10px}
+.labels canvas{width:100%;background:#fff;border-radius:4px;box-shadow:0 1px 4px rgba(0,0,0,.2)}
+#label{width:100%;max-width:600px;background:#fff;border-radius:4px;box-shadow:0 2px 0 rgba(0,0,0,.08),0 12px 30px -12px rgba(0,0,0,.35)}
+.stage{background:var(--bg);border-radius:10px;padding:16px;display:flex;flex-direction:column;gap:10px;align-items:center}
+.two{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:24px}
+#cam{position:fixed;left:0;right:0;bottom:0;z-index:20;background:#0b0d0f;padding:10px 10px calc(10px + env(safe-area-inset-bottom));display:none}
+#cam.on{display:block}
+#cam .vid{position:relative;max-width:520px;margin:auto;aspect-ratio:4/3;max-height:42vh;border-radius:10px;overflow:hidden;background:#000}
+#cam video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#cam .aim{position:absolute;inset:16%;border:3px solid var(--red);border-radius:12px;box-shadow:0 0 0 999px rgba(0,0,0,.3)}
+#cam .bar{display:flex;justify-content:space-between;align-items:center;max-width:520px;margin:8px auto 0;color:#d5dbe0;font-size:14px;gap:8px}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--panel);padding:12px 18px;border-radius:10px;font-weight:600;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw;z-index:30}
+#toast.on{opacity:1}
+#cfgQr{display:block;margin:12px 0 0;width:220px;height:220px;background:#fff;border-radius:6px}
+#cfgQr[hidden]{display:none}
+#print{display:none}
+@media(max-width:760px){.work,.two{grid-template-columns:minmax(0,1fr)}.stages{grid-template-columns:repeat(2,minmax(0,1fr))}.stages button{min-height:54px;padding:8px}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:2px 0;padding-inline-start:6.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6em;margin-inline-start:-6.5em;color:var(--mute)}.stack td:empty{display:none}.tabs button{padding:12px 11px;font-size:14px}}
+@media(prefers-reduced-motion:reduce){#toast{transition:none}}
+@media print{body>*:not(#print){display:none!important}body{background:#fff;margin:0;padding:0}#print{display:block}#print .pg{break-after:page;display:grid;align-content:start;justify-content:center}#print .pg:last-child{break-after:auto}#print img{display:block}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js" crossorigin="anonymous"></script>
 </head>
 <body>
 <header>
-  <div><h1>SAMM QR 스테이션</h1><p>Lot 라벨 생성 · 스캔 인식 / Generación y lectura de etiquetas QR</p></div>
+  <div><h1>SAMM QR 스테이션</h1>
+    <div class="who"><span class="dot" id="net"></span><span id="whoTxt">단말 미설정</span></div></div>
   <nav class="tabs" role="tablist">
-    <button role="tab" id="t-gen" aria-selected="true">① 생성 · Generar</button>
-    <button role="tab" id="t-scan" aria-selected="false">② 인식 · Escanear</button>
+    <button role="tab" id="t-work" aria-selected="true">작업 · Operación</button>
+    <button role="tab" id="t-find" aria-selected="false">조회 · Consulta</button>
+    <button role="tab" id="t-lab" aria-selected="false">라벨 · Etiquetas</button>
+    <button role="tab" id="t-set" aria-selected="false">설정 · Ajustes</button>
   </nav>
 </header>
 <main>
-<section class="view" id="v-gen">
-  <form id="f" autocomplete="off">
-    <h2>라벨 정보 · Datos de etiqueta</h2>
-    <label for="ty">구분 · Tipo</label>
-    <select id="ty">
-      <option value="RM">원재료 Lot · Lote de materia prima</option>
-      <option value="FG">완제품 박스 · Caja de producto terminado</option>
-      <option value="PLT">팔레트 · Tarima</option>
-      <option value="LOC">위치 QR · Ubicación</option>
-    </select>
-    <label for="id">ID (Lot / 박스 / 팔레트 / 위치 번호)</label>
-    <input id="id" value="RM-20261126-001">
-    <div id="detail">
-      <label for="pn">품번 · No. de parte / 재질</label>
-      <input id="pn" value="PP-HJ500">
-      <div class="row">
-        <div><label for="qty">수량 · Cantidad</label><input id="qty" value="25"></div>
-        <div><label for="un">단위 · Unidad</label><select id="un"><option>kg</option><option>EA</option><option>BOX</option></select></div>
+<!-- ================= 작업 ================= -->
+<section class="view" id="v-work">
+  <div class="stages" id="stages"></div>
+  <div class="work">
+    <div>
+      <h2 id="stTitle"></h2>
+      <div id="stForm"></div>
+      <div id="scanWrap">
+        <div class="scanbar">
+          <input id="gun" placeholder="QR 스캔 / Escanee aquí" autocomplete="off" enterkeyhint="go">
+          <button class="b red" type="button" data-cam>카메라</button>
+          <label class="b alt" style="margin:0;display:inline-flex;align-items:center;color:var(--ink);font-size:15px" for="photo">사진</label>
+        </div>
+        <p class="hint" id="stHint"></p>
       </div>
-      <label for="dt">일자 · Fecha</label>
-      <input id="dt" type="date">
+      <div id="newLabels"></div>
     </div>
-    <label for="cnt">연속 발행 수량 · Cantidad de etiquetas (ID 끝 번호 자동 증가)</label>
-    <input id="cnt" type="number" min="1" max="200" value="1">
-    <div class="btns">
-      <button class="b red" type="submit">QR 생성 · Generar</button>
-      <button class="b alt dl" type="button" id="savePng" hidden>PNG 저장 · Guardar</button>
-      <button class="b alt" type="button" id="copyP">내용 복사 · Copiar</button>
+    <div class="res-col">
+      <div class="card" id="res"><div class="empty">단계를 고르고 QR을 스캔하세요.<br>Elija la etapa y escanee.</div></div>
+      <div class="tot" id="tot"></div>
+      <h3 style="margin-top:14px">이 단말 작업 기록 · Historial <span id="qn" class="r-q"></span></h3>
+      <div class="scroll"><table class="stack" id="feed"><thead><tr><th>시각</th><th>단계</th><th>ID</th><th>수량</th><th>결과</th></tr></thead><tbody></tbody></table></div>
     </div>
-    <div class="prt" id="prtBox">
-      <label for="psz">인쇄 용지 · Tamaño de impresión</label>
-      <div class="row">
-        <select id="psz">
-          <option value="100x50">라벨 100×50mm (4×2″)</option>
-          <option value="100x150">라벨 100×150mm (4×6″)</option>
-          <option value="a4">A4 용지 · 2열 × 6행</option>
-          <option value="letter">Letter 용지 · 2열 × 5행</option>
-        </select>
-        <button class="b" type="button" id="prtBtn">인쇄 · Imprimir</button>
-      </div>
-      <p class="hint">라벨 프린터(Zebra 등): 인쇄 창에서 용지 크기를 같게 맞추고 여백 "없음", 배율 100%로 설정하세요.</p>
-    </div>
-    <p class="hint" id="prtNo" hidden>인쇄는 PC Chrome에서 앱 주소로 열었을 때 가능합니다.</p>
-    <p class="hint">QR 내용 형식: SAMM|v1|구분|ID|품번|수량 단위|일자 — 인식 탭이 이 형식을 자동 해석합니다.</p>
-  </form>
-  <div class="stage">
-    <canvas id="label" width="900" height="420" aria-label="라벨 미리보기"></canvas>
-    <div class="payload" id="pl"></div>
-    <div id="sheet"></div>
   </div>
 </section>
 
-<section class="view" id="v-scan" hidden>
-  <div>
-    <h2>인식 방법 · Método de lectura</h2>
-    <div class="btns" style="margin-top:0">
-      <button class="b red" id="camBtn" type="button">실시간 카메라 · Cámara</button>
-      <label class="b alt" style="margin:0;display:inline-flex;align-items:center;color:var(--ink);font-size:15px" for="photo">사진으로 인식 · Foto</label>
-      <input id="photo" type="file" accept="image/*" capture="environment" hidden>
+<!-- ================= 조회 ================= -->
+<section class="view" id="v-find" hidden>
+  <div class="two">
+    <div>
+      <h2>Lot · 박스 조회 · Consultar</h2>
+      <div class="scanbar"><input id="findIn" placeholder="QR 스캔 또는 ID 입력" autocomplete="off" enterkeyhint="search"><button class="b" id="findBtn" type="button">조회</button><button class="b red" type="button" data-cam>카메라</button></div>
+      <p class="hint">원재료 Lot을 조회하면 그 Lot이 투입된 제품 박스까지 함께 보입니다 (추적성).</p>
+      <div id="findCard" style="margin-top:14px"></div>
     </div>
-    <label for="gun">스캐너 건 입력 · Lector (USB/Bluetooth) — 커서를 두고 스캔</label>
-    <input id="gun" placeholder="여기에 스캔 후 Enter · Escanee aquí">
-    <p class="hint">휴대폰: "사진으로 인식"을 누르면 카메라 앱이 열립니다. 라벨을 가득 차게 찍으세요.</p>
-    <div class="read" id="res" style="margin-top:16px"><div class="empty">아직 스캔 없음 · Sin lecturas</div></div>
-    <details class="sync" id="syncBox">
-      <summary>Google Sheets 연동 · <span id="syncSt">미설정</span></summary>
-      <label for="sUrl">웹 앱 주소 · URL de la app web</label>
-      <input id="sUrl" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off">
-      <label for="sTok">접속 키 · Clave</label>
-      <input id="sTok" autocomplete="off">
-      <label for="sDev">단말 이름 · Nombre del equipo</label>
-      <input id="sDev" placeholder="예: 입고-01 / Recibo-01">
+    <div>
+      <h3>이력 · Historial</h3>
+      <div class="scroll"><table class="stack" id="hist"><thead><tr><th>시각</th><th>단계</th><th>ID</th><th>수량</th><th>참조</th><th>결과</th></tr></thead><tbody><tr><td colspan="6" class="empty">조회 결과가 여기에 표시됩니다.</td></tr></tbody></table></div>
+      <div id="kids"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 라벨 ================= -->
+<section class="view" id="v-lab" hidden>
+  <div class="two">
+    <form id="lf" autocomplete="off">
+      <h2>수동 라벨 · Etiqueta manual</h2>
+      <p class="hint" style="margin-top:0">위치 QR·팔레트 라벨, 또는 등록된 Lot 재발행용. 원재료·제품 라벨은 작업 탭의 입고/생산완료에서 발행하세요.</p>
+      <label for="lty">구분 · Tipo</label>
+      <select id="lty"><option value="LOC">위치 QR · Ubicación</option><option value="PLT">팔레트 · Tarima</option></select>
+      <label for="lid">ID</label><input id="lid" value="A-01-01">
+      <label for="lcnt">연속 발행 수량 (끝 번호 자동 증가)</label><input id="lcnt" type="number" min="1" max="200" value="1">
+      <div class="btns"><button class="b red" type="submit">미리보기</button><button class="b" type="button" id="lprint">인쇄 · Imprimir</button></div>
+      <h3 style="margin-top:22px">Lot 재발행 · Reimprimir</h3>
+      <div class="scanbar"><input id="reId" placeholder="RM-… / FG-… ID"><button class="b" type="button" id="reBtn">재발행</button></div>
+    </form>
+    <div class="stage"><canvas id="label" width="900" height="420"></canvas><div class="labels" id="lsheet"></div></div>
+  </div>
+</section>
+
+<!-- ================= 설정 ================= -->
+<section class="view" id="v-set" hidden>
+  <div class="two">
+    <div>
+      <h2>단말 · Equipo</h2>
+      <div class="row">
+        <div><label for="sDev">단말 이름 · Equipo</label><input id="sDev" placeholder="입고-01"></div>
+        <div><label for="sWho">작업자 · Operador</label><input id="sWho" placeholder="이름 / Nombre"></div>
+      </div>
+      <label for="psz">라벨 용지 · Tamaño de etiqueta</label>
+      <select id="psz"><option value="100x50">라벨 100×50mm (4×2″)</option><option value="100x150">라벨 100×150mm (4×6″)</option><option value="a4">A4 · 2열×6행</option><option value="letter">Letter · 2열×5행</option></select>
+      <p class="hint">라벨 프린터: 인쇄 창에서 용지 크기를 같게, 여백 "없음", 배율 100%.</p>
+      <h2 style="margin-top:22px">Google Sheets 연동</h2>
+      <label for="sUrl">웹 앱 주소 · URL</label><input id="sUrl" placeholder="https://script.google.com/macros/s/…/exec">
+      <label for="sTok">접속 키 · Clave</label><input id="sTok">
       <div class="btns">
-        <button class="b" id="sSave" type="button">저장·연결 테스트 · Probar</button>
-        <button class="b alt" id="sSend" type="button">미전송 재전송 · Reenviar</button>
-        <button class="b alt" id="sQr" type="button">설정 QR 보기 · QR de configuración</button>
+        <button class="b" id="sSave" type="button">저장·연결 테스트</button>
+        <button class="b alt" id="sQr" type="button">설정 QR 보기</button>
+        <button class="b alt" id="sSend" type="button">미전송 재전송</button>
       </div>
+      <p class="hint" id="syncSt">미설정</p>
       <canvas id="cfgQr" width="360" height="360" hidden></canvas>
-      <p class="hint">다른 단말은 이 설정 QR을 스캔하면 주소·키가 자동 입력됩니다. 단말 이름만 따로 입력하세요.<br>Los demás equipos escanean este QR para configurarse.</p>
-    </details>
-  </div>
-  <div class="scanpane">
-    <div class="cam" id="cam"><p>카메라 버튼을 누르거나, 사진·스캐너로 인식하세요.<br>Pulse Cámara, o use foto / lector.</p></div>
-  </div>
-  <div class="log">
-    <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-top:8px">
-      <h2 style="margin:0">스캔 기록 · Historial <span id="lc" style="color:var(--mute);font-size:15px"></span></h2>
-      <div class="btns" style="margin:0">
-        <button class="b alt dl" id="csv" type="button" hidden>CSV 저장</button>
-        <button class="b alt" id="copyL" type="button">CSV 복사 · Copiar</button>
-        <button class="b alt" id="clr" type="button">기록 삭제 · Borrar</button>
-      </div>
+      <p class="hint">새 단말은 작업 탭에서 이 설정 QR을 스캔하면 자동 설정됩니다. 설정 QR은 외부 유출 주의.</p>
     </div>
-    <div class="scroll"><table class="stack" id="tb"><thead><tr><th>시각 · Hora</th><th>구분</th><th>ID</th><th>품번</th><th>수량</th><th>일자</th><th>비고</th></tr></thead><tbody></tbody></table></div>
+    <div>
+      <h2>기록 관리</h2>
+      <div class="btns" style="margin-top:0"><button class="b alt" id="csvCopy" type="button">작업 기록 CSV 복사</button><button class="b alt" id="feedClr" type="button">이 단말 기록 지우기</button></div>
+      <p class="hint">시트(공용 기록)는 지워지지 않습니다. 이 단말에 보이는 목록만 지웁니다.</p>
+      <h3 style="margin-top:20px">단계별 규칙 · Reglas</h3>
+      <div class="scroll"><table class="stack" id="rules"><thead><tr><th>단계</th><th>처리</th><th>차단 · 경고</th></tr></thead><tbody></tbody></table></div>
+    </div>
   </div>
 </section>
 </main>
+
+<div id="cam" aria-live="polite"><div class="vid"><video playsinline muted></video><div class="aim"></div></div>
+  <div class="bar"><span id="camMsg">QR을 사각형 안에 · Centre el QR</span><button class="b red" type="button" id="camStop">닫기 · Cerrar</button></div></div>
+<input id="photo" type="file" accept="image/*" capture="environment" hidden>
 <div id="toast" role="status"></div>
 <div id="print"></div>
 <style id="pageSize"></style>
+
 <script>
 {
-const $=s=>document.querySelector(s);
-const TY={RM:['원재료 Lot','Materia prima'],FG:['완제품 박스','Producto terminado'],PLT:['팔레트','Tarima'],LOC:['위치 QR','Ubicación']};
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let tt;const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2200)};
-const libsOk=()=>typeof qrcode==='function'&&typeof jsQR==='function';
-$('#dt').value=new Date().toISOString().slice(0,10);
+let tt;const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2400)};
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
+const today=()=>new Date().toLocaleDateString('sv-SE');
+const nowStr=()=>new Date().toLocaleString('sv-SE').slice(0,19);
+const uidGen=()=>crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2);
+const KIND={RES:['Resin','kg'],CMP:['Component','pcs'],FG:['완제품','EA'],SF:['반제품','EA']};
+const LT={RM:['원재료 Lot','Materia prima'],FG:['완제품 박스','Producto terminado'],SF:['반제품 박스','Semiterminado'],PLT:['팔레트','Tarima'],LOC:['위치 QR','Ubicación']};
 
-/* ---------- tabs ---------- */
-const tab=k=>{for(const x of['gen','scan']){$('#t-'+x).setAttribute('aria-selected',x===k);$('#v-'+x).hidden=x!==k}if(k==='scan')$('#gun').focus();else stopCam()};
-$('#t-gen').onclick=()=>tab('gen');$('#t-scan').onclick=()=>tab('scan');
+/* ---------------- stages ---------------- */
+const ST={
+ RCV:{n:'①',ko:'원재료 입고',es:'Recibo MP',create:'RM',hint:'입력 후 "입고 등록"을 누르면 Lot 번호가 발행되고 라벨이 인쇄됩니다.'},
+ ISS:{n:'②',ko:'원재료 불출',es:'Salida MP',hint:'불출 수량을 비우면 창고 잔량 전량 불출. 보류 Lot은 차단, 먼저 입고된 Lot이 있으면 FIFO 경고.'},
+ RTN:{n:'③',ko:'원재료 반납',es:'Devolución MP',hint:'남은 수량(Resin은 kg)을 입력하고 Lot QR을 스캔하세요. 불출량보다 많이 반납할 수 없습니다.'},
+ PRD:{n:'④',ko:'생산완료',es:'Producción',create:'PD',hint:'투입 원재료 Lot QR을 먼저 스캔해 연결한 뒤 "생산 등록"을 누르면 박스 라벨이 발행됩니다.'},
+ INS:{n:'⑤',ko:'검사완료',es:'Inspección',hint:'판정을 고르고 박스(또는 원재료 Lot)를 연속 스캔하세요. 불합격은 보류로 묶입니다.'},
+ SHP:{n:'⑥',ko:'출하',es:'Embarque',hint:'고객/출하지시를 입력하고 박스를 연속 스캔. 검사대기·보류 박스는 차단됩니다.'},
+ RMA:{n:'⑦',ko:'반품',es:'Devolución',ex:1,hint:'출하된 박스만 반품 가능. 반품 박스는 보류로 들어갑니다.'},
+ SCR:{n:'⑧',ko:'폐기',es:'Desecho',ex:1,hint:'수량을 비우면 전량 폐기. 출하된 박스는 반품 처리 후 폐기하세요.'}};
+const RULES={RCV:['Lot 발행, 상태 가용','품번·수량 누락 차단, 중복 ID 차단'],ISS:['창고→현장 이동','보류·폐기 차단, 잔량 초과 차단, FIFO 경고'],RTN:['현장→창고 복귀','불출량 초과 반납 차단'],PRD:['박스 발행, 원재료 Lot 연결, 검사대기','미등록 Lot 차단, 미연결·미불출 경고'],INS:['합격 / 불합격→보류','출하·폐기된 박스 차단'],SHP:['합격 박스 → 출하','검사대기·보류·중복 출하 차단, 고객 필수'],RMA:['출하 박스 → 보류','미출하 박스 차단, 사유 필수'],SCR:['잔량 차감, 0이면 폐기','출하 박스 차단, 사유 필수']};
+$('#rules tbody').innerHTML=Object.entries(ST).map(([k,s])=>`<tr><td>${s.n} ${s.ko}</td><td>${RULES[k][0]}</td><td>${RULES[k][1]}</td></tr>`).join('');
+$('#stages').innerHTML=Object.entries(ST).map(([k,s])=>`<button type="button" data-st="${k}" class="${s.ex?'ex':''}" aria-pressed="false"><b>${s.n}</b>${s.ko}<small>${s.es}</small></button>`).join('');
 
-/* ---------- generate ---------- */
-const clean=v=>String(v).replace(/\|/g,'/').trim();
-const build=id=>{const t=$('#ty').value;return t==='LOC'?['SAMM','v1','LOC',clean(id),'','','']:['SAMM','v1',t,clean(id),clean($('#pn').value),clean($('#qty').value)+' '+$('#un').value,$('#dt').value]};
-const bump=(id,k)=>{const m=id.match(/^(.*?)(\d+)$/);if(!m)return k?id+'-'+(k+1):id;return m[1]+String(+m[2]+k).padStart(m[2].length,'0')};
-function drawLabel(cv,f){
-  const g=cv.getContext('2d'),W=cv.width,H=cv.height;g.fillStyle='#fff';g.fillRect(0,0,W,H);
-  if(typeof qrcode!=='function'){g.fillStyle='#e8251a';g.font='600 28px Inter';g.fillText('QR 라이브러리 로딩 실패 (인터넷 확인)',30,60);return}
-  qrcode.stringToBytes=qrcode.stringToBytesFuncs['UTF-8'];
-  const q=qrcode(0,'M');q.addData(f.join('|'));q.make();
-  const n=q.getModuleCount(),box=H-40,s=Math.floor(box/(n+4)),off=20+Math.floor((box-s*n)/2);
-  g.fillStyle='#000';for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(q.isDark(r,c))g.fillRect(off+c*s,off+r*s,s,s);
-  const x=H+10,ty=TY[f[2]];g.fillStyle='#e8251a';g.fillRect(x,24,W-x-24,52);
-  g.fillStyle='#fff';g.font='700 30px "Inter Tight",Inter,sans-serif';g.fillText(ty[0]+' · '+ty[1],x+14,60);
-  g.fillStyle='#000';g.font='700 44px "Inter Tight",Inter,sans-serif';fit(g,f[3],x,140,W-x-24,44);
-  g.font='500 26px Inter,sans-serif';
-  const rows=f[2]==='LOC'?[['구역','Zona '+f[3].split('-')[0]]]:[['품번 P/N',f[4]],['수량 Cant.',f[5]],['일자 Fecha',f[6]]];
-  rows.forEach(([a,b],i)=>{g.fillStyle='#5b656d';g.fillText(a,x,200+i*52);g.fillStyle='#000';fit(g,b,x+170,200+i*52,W-x-194,26,500)});
-  g.fillStyle='#5b656d';g.font='500 18px Inter';g.fillText('SAMM Apodaca',x,H-24);
+let stage=LS.get('q3_stage','RCV'), P=LS.get('q3_params',{}), links=[], sess={};
+const field=(id,lab,html)=>`<label for="${id}">${lab}</label>${html}`;
+const inp=(id,ph='',type='text',extra='')=>`<input id="${id}" type="${type}" placeholder="${esc(ph)}" ${extra} value="${esc(P[id]??'')}">`;
+const kindSeg=(opts)=>`<div class="seg" id="f_kind">${opts.map(k=>`<button type="button" data-k="${k}" aria-pressed="${(P.f_kind||opts[0])===k}">${KIND[k][0]} (${KIND[k][1]})</button>`).join('')}</div>`;
+function form(){
+  const s=ST[stage];$('#stTitle').textContent=`${s.n} ${s.ko} · ${s.es}`;$('#stHint').textContent=s.hint;
+  let h='';
+  if(stage==='RCV'){if(!['RES','CMP'].includes(P.f_kind))P.f_kind='RES';
+    h=field('f_kind','원재료 구분 · Tipo',kindSeg(['RES','CMP']))+field('f_pn','품번 / 재질 · No. de parte',inp('f_pn','PP-HJ500'))+
+    `<div class="row"><div>${field('f_qty','Lot당 수량 · Cantidad por lote',inp('f_qty','25','number','inputmode="decimal" min="0" step="any"'))}</div><div>${field('f_cnt','Lot(포대) 수 · Núm. de lotes',inp('f_cnt','1','number','inputmode="numeric" min="1" max="100"'))}</div></div>`+
+    field('f_ref','공급사 Lot / 입고서 · Lote proveedor',inp('f_ref','선택'))+`<div class="btns"><button class="b red" type="button" id="go">입고 등록 + 라벨 · Registrar</button></div>`}
+  if(stage==='ISS')h=`<div class="row"><div>${field('f_ref','설비 / 작업지시 · Máquina / OT',inp('f_ref','M-07'))}</div><div>${field('f_qty','불출 수량 (빈칸=전량)',inp('f_qty','전량','number','inputmode="decimal" step="any"'))}</div></div>`;
+  if(stage==='RTN')h=field('f_qty','반납 수량 · Cantidad devuelta *',inp('f_qty','kg / pcs','number','inputmode="decimal" step="any"'))+field('f_ref','설비 · Máquina',inp('f_ref','선택'));
+  if(stage==='PRD'){if(!['FG','SF'].includes(P.f_kind))P.f_kind='FG';
+    h=field('f_kind','제품 구분 · Tipo',kindSeg(['FG','SF']))+field('f_pn','품번 · No. de parte',inp('f_pn','CASE-01'))+
+    `<div class="row"><div>${field('f_qty','박스당 수량 · Pzs por caja',inp('f_qty','200','number','inputmode="numeric" min="1"'))}</div><div>${field('f_cnt','박스 수 · Núm. de cajas',inp('f_cnt','1','number','inputmode="numeric" min="1" max="100"'))}</div></div>`+
+    field('f_ref','설비 / 금형 · Máquina / Molde',inp('f_ref','M-07 / MD-12'))+
+    `<label>투입 원재료 Lot · Lotes MP usados (아래 스캔창에 스캔)</label><div class="chips" id="links"></div>`+
+    `<div class="btns"><button class="b red" type="button" id="go">생산 등록 + 박스 라벨 · Registrar</button></div>`}
+  if(stage==='INS'){if(!['OK','NG'].includes(P.f_res))P.f_res='OK';
+    h=field('f_res','판정 · Resultado',`<div class="seg" id="f_res"><button type="button" data-r="OK" aria-pressed="${P.f_res==='OK'}">합격 · OK</button><button type="button" class="ng" data-r="NG" aria-pressed="${P.f_res==='NG'}">불합격 · NG</button></div>`)+field('f_reason','불합격 사유 · Motivo',inp('f_reason','Sink / Short shot'))}
+  if(stage==='SHP')h=field('f_ref','고객 / 출하지시 · Cliente / Orden *',inp('f_ref','GM-PO-1234'));
+  if(stage==='RMA')h=field('f_reason','반품 사유 · Motivo *',inp('f_reason','치수불량 / Dimensional'))+field('f_qty','반품 수량 (빈칸=박스 전량)',inp('f_qty','','number','inputmode="numeric"'));
+  if(stage==='SCR')h=field('f_reason','폐기 사유 · Motivo *',inp('f_reason','오염 / Contaminado'))+field('f_qty','폐기 수량 (빈칸=전량)',inp('f_qty','전량','number','inputmode="decimal" step="any"'));
+  $('#stForm').innerHTML=h;
+  $$('#stForm input').forEach(i=>i.addEventListener('input',()=>{P[i.id]=i.value;LS.set('q3_params',P);lastT=''}));
+  $$('#f_kind button').forEach(b=>b.onclick=()=>{P.f_kind=b.dataset.k;LS.set('q3_params',P);$$('#f_kind button').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+  $$('#f_res button').forEach(b=>b.onclick=()=>{P.f_res=b.dataset.r;LS.set('q3_params',P);lastT='';$$('#f_res button').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+  if($('#go'))$('#go').onclick=create;
+  drawLinks();renderTot();
 }
-function fit(g,t,x,y,w,sz,wt=700){let z=sz;const fam=wt===700?'"Inter Tight",Inter,sans-serif':'Inter,sans-serif';do{g.font=wt+' '+z+'px '+fam;z-=2}while(g.measureText(t).width>w&&z>12);g.fillText(t,x,y)}
-let cur=[];
-function gen(){
-  const n=Math.max(1,Math.min(200,+$('#cnt').value||1)),base=$('#id').value.trim()||'NO-ID';
-  cur=Array.from({length:n},(_,k)=>build(bump(base,k)));
-  drawLabel($('#label'),cur[0]);$('#pl').textContent=cur[0].join('|');
-  const sh=$('#sheet');sh.innerHTML='';
-  if(n>1){cur.forEach(f=>{const c=document.createElement('canvas');c.width=900;c.height=420;drawLabel(c,f);sh.appendChild(c)});$('#pl').textContent=n+'장 생성: '+cur[0][3]+' ~ '+cur[n-1][3]}
+function setStage(k){stage=k;lastT='';LS.set('q3_stage',k);links=[];$('#newLabels').innerHTML='';$('#res').className='card';$('#res').innerHTML='<div class="empty">QR을 스캔하세요 · Escanee</div>';$$('#stages button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.st===k));form();$('#gun').focus()}
+$$('#stages button').forEach(b=>b.onclick=()=>setStage(b.dataset.st));
+function drawLinks(){const c=$('#links');if(!c)return;c.innerHTML=links.length?links.map((l,i)=>`<span class="chip">${esc(l)}<button type="button" data-i="${i}" aria-label="삭제">×</button></span>`).join(''):'<span class="hint" style="margin:0">아직 없음 · Ninguno</span>';$$('#links button').forEach(b=>b.onclick=()=>{links.splice(+b.dataset.i,1);drawLinks()})}
+
+/* ---------------- config & sync ---------------- */
+let cfg=LS.get('sammqr_cfg',{}),q=LS.get('q3_queue',[]),feed=LS.get('q3_feed',[]);
+const online=()=>navigator.onLine&&!!cfg.url;
+function head(){$('#whoTxt').textContent=(cfg.dev||'단말 미설정')+(cfg.who?' · '+cfg.who:'')+(q.length?` · 미전송 ${q.length}건`:'');$('#net').className='dot '+(!cfg.url?'':navigator.onLine?'on':'off')}
+function showCfg(){$('#sUrl').value=cfg.url||'';$('#sTok').value=cfg.tok||'';$('#sDev').value=cfg.dev||'';$('#sWho').value=cfg.who||'';head()}
+const saveCfg=()=>{LS.set('sammqr_cfg',cfg);head()};
+async function api(body){
+  const r=await fetch(cfg.url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({token:cfg.tok,device:cfg.dev||'',...body})});
+  const j=await r.json();if(!j.ok)throw new Error(j.err||'서버 오류');return j;
 }
-$('#f').onsubmit=e=>{e.preventDefault();gen()};
-$('#ty').onchange=()=>{const t=$('#ty').value;$('#detail').hidden=t==='LOC';$('#id').value={RM:'RM-'+$('#dt').value.replaceAll('-','')+'-001',FG:'FG-'+$('#dt').value.replaceAll('-','')+'-0001',PLT:'PLT-'+$('#dt').value.replaceAll('-','')+'-01',LOC:'A-01-01'}[t];$('#un').value=t==='RM'?'kg':t==='FG'?'EA':'BOX';gen()};
-$('#copyP').onclick=async()=>{try{await navigator.clipboard.writeText(cur.map(f=>f.join('|')).join('\n'));toast('복사됨 · Copiado')}catch{toast('복사 불가 — 텍스트를 직접 선택하세요')}};
-
-/* sheet image: all labels stacked 2 columns */
-function sheetBlob(){return new Promise(r=>{const n=cur.length,cols=n>1?2:1,rows=Math.ceil(n/cols),c=document.createElement('canvas');c.width=900*cols+20*(cols+1);c.height=420*rows+20*(rows+1);const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);cur.forEach((f,i)=>{const t=document.createElement('canvas');t.width=900;t.height=420;drawLabel(t,f);g.strokeStyle='#ccc';const x=20+(i%cols)*920,y=20+Math.floor(i/cols)*440;g.drawImage(t,x,y);g.strokeRect(x,y,900,420)});c.toBlob(r,'image/png')})}
-
-/* ---------- downloads (artifact capability or plain file) ---------- */
-let dl=null;
-async function save(name,data){
-  try{if(dl){await dl.save({filename:name,data});toast('저장됨 · Guardado');return}
-    const a=document.createElement('a');a.href=URL.createObjectURL(data instanceof Blob?data:new Blob([data]));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
-  catch(e){toast(e&&e.code==='declined'?'저장 취소됨':'저장 불가 — '+(e&&e.code||'오류'))}
-}
-const inArtifact=window.top!==window.self;
-if(!inArtifact)document.querySelectorAll('.dl').forEach(b=>b.hidden=false);
-if(window.claude&&claude.use)claude.use('downloads').then(d=>{if(d){dl=d;document.querySelectorAll('.dl').forEach(b=>b.hidden=false)}}).catch(()=>{});
-$('#savePng').onclick=async()=>save((cur.length>1?cur[0][3]+'_x'+cur.length:cur[0][3])+'.png',await sheetBlob());
-
-/* ---------- scan: parse + log ---------- */
-let log=[];try{log=JSON.parse(localStorage.getItem('sammqr')||'[]')}catch{}
-const persist=()=>{try{localStorage.setItem('sammqr',JSON.stringify(log.slice(0,500)))}catch{}};
-function parse(t){const p=t.split('|');if(p[0]==='SAMM'&&TY[p[2]])return{ty:p[2],id:p[3],pn:p[4]||'',qty:p[5]||'',dt:p[6]||'',raw:t};return{ty:'',id:t,pn:'',qty:'',dt:'',raw:t}}
-let lastT='',lastAt=0;
-function onCode(t,src){
-  t=t.trim();if(!t)return;
-  if(t.startsWith('SAMMCFG|')){const p=t.split('|');cfg={...cfg,url:p[1]||'',tok:p[2]||''};saveCfg();showCfg();toast('시트 연동 설정 완료 · Configurado');$('#syncBox').open=true;$('#sDev').focus();flush();return}
-  const now=Date.now();if(t===lastT&&now-lastAt<(src==='카메라'?10000:2500)){if(src==='카메라')lastAt=now;return}lastT=t;lastAt=now;
-  const r=parse(t),dup=log.some(x=>x.raw===t);
-  const uid=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2));
-  const e={...r,at:new Date().toLocaleString('sv-SE').slice(0,19),src,dup,uid};log.unshift(e);persist();renderLog();
-  if(cfg.url){q.push({uid,at:e.at,ty:r.ty,id:r.id,pn:r.pn,qty:r.qty,dt:r.dt,src,raw:t});saveQ();st();flush()}
-  const box=$('#res');box.className='read '+(dup?'dup':'ok');
-  const ty=r.ty?TY[r.ty]:['외부 코드','Código externo'];
-  box.innerHTML=`<span class="tag${dup?' dup':''}">${dup?'중복 스캔 · Duplicado':'인식 완료 · Leído'}</span><div class="k">${esc(r.id)}</div>
-  <dl><dt>구분 Tipo</dt><dd>${esc(ty[0]+' · '+ty[1])}</dd>${r.pn?`<dt>품번 P/N</dt><dd>${esc(r.pn)}</dd>`:''}${r.qty?`<dt>수량 Cant.</dt><dd>${esc(r.qty)}</dd>`:''}${r.dt?`<dt>일자 Fecha</dt><dd>${esc(r.dt)}</dd>`:''}<dt>방법</dt><dd>${esc(src)}</dd></dl>`;
-  try{navigator.vibrate&&navigator.vibrate(dup?[80,60,80]:60)}catch{}
-  beep(dup);
-}
-function renderLog(){
-  $('#lc').textContent=log.length?'('+log.length+'건)':'';
-  $('#tb tbody').innerHTML=log.length?log.map(x=>`<tr><td class="n">${esc(x.at.slice(5))}</td><td>${esc(x.ty?TY[x.ty][0]:'외부')}</td><td>${esc(x.id)}</td><td>${esc(x.pn)}</td><td class="n">${esc(x.qty)}</td><td class="n">${esc(x.dt)}</td><td>${x.dup?'<b style="color:var(--red)">중복</b>':''}</td></tr>`).join(''):'<tr><td colspan="7" class="empty">기록 없음 · Sin registros</td></tr>';
-}
-renderLog();
-const toCsv=()=>'﻿'+[['time','type','id','part_no','qty','date','method','duplicate','raw'],...log.map(x=>[x.at,x.ty,x.id,x.pn,x.qty,x.dt,x.src,x.dup?'Y':'',x.raw])].map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\r\n');
-$('#copyL').onclick=async()=>{try{await navigator.clipboard.writeText(toCsv().slice(1));toast('CSV 복사됨 — 엑셀에 붙여넣기')}catch{toast('복사 불가')}};
-$('#csv').onclick=()=>save('scan_log_'+new Date().toISOString().slice(0,10)+'.csv',toCsv());
-let armed=0;$('#clr').onclick=()=>{if(Date.now()-armed>3000){armed=Date.now();toast('한 번 더 누르면 삭제 · Pulse otra vez');return}log=[];persist();renderLog();toast('삭제됨')};
-
-/* scanner gun (keyboard wedge) */
-$('#gun').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();onCode(e.target.value,'스캐너');e.target.value=''}});
-
-/* photo */
-$('#photo').onchange=e=>{const f=e.target.files[0];if(!f)return;const img=new Image();img.onload=()=>{let ok=false;for(const max of[1400,900,600]){const k=Math.min(1,max/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=img.width*k|0;c.height=img.height*k|0;const g=c.getContext('2d');g.drawImage(img,0,0,c.width,c.height);const d=g.getImageData(0,0,c.width,c.height),r=jsQR(d.data,c.width,c.height,{inversionAttempts:'attemptBoth'});if(r){lastT='';onCode(r.data,'사진');ok=true;break}}if(!ok)toast('QR을 찾지 못함 — 더 가까이, 밝게 다시 촬영');URL.revokeObjectURL(img.src)};img.src=URL.createObjectURL(f);e.target.value=''};
-
-/* live camera */
-let stream=null,raf=0;
-function stopCam(){if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}cancelAnimationFrame(raf);window.__wake&&window.__wake(false);$('#camBtn').textContent='실시간 카메라 · Cámara'}
-$('#camBtn').onclick=async()=>{
-  if(stream){stopCam();$('#cam').innerHTML='<p>카메라 정지됨 · Cámara detenida</p>';return}
-  try{
-    stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment',width:{ideal:1280}}});
-    const cam=$('#cam');cam.innerHTML='<video playsinline muted></video><div class="aim"></div>';const v=cam.querySelector('video');v.srcObject=stream;await v.play();
-    $('#camBtn').textContent='카메라 정지 · Detener';window.__wake(true);
-    const c=document.createElement('canvas'),g=c.getContext('2d',{willReadFrequently:true});let last=0;
-    const tick=t=>{raf=requestAnimationFrame(tick);if(t-last<140||v.readyState<2)return;last=t;const k=Math.min(1,720/v.videoWidth);c.width=v.videoWidth*k|0;c.height=v.videoHeight*k|0;g.drawImage(v,0,0,c.width,c.height);const r=jsQR(g.getImageData(0,0,c.width,c.height).data,c.width,c.height,{inversionAttempts:'dontInvert'});if(r)onCode(r.data,'카메라')};
-    raf=requestAnimationFrame(tick);
-  }catch(err){stream=null;$('#cam').innerHTML='<p><b>이 화면에서는 실시간 카메라가 차단되어 있습니다.</b><br>① "사진으로 인식" 사용 (휴대폰은 카메라 앱이 열림)<br>② 앱 주소(https://…github.io)로 열고 카메라 권한을 "허용"하세요.<br><br>Cámara bloqueada: use "Foto", o abra la app en su dirección https y permita la cámara.</p>'}
-};
-
-/* ---------- print (PC) ---------- */
-const PS={ '100x50':{page:'100mm 50mm',margin:'0',w:96,per:1,cols:1,pad:'2.6mm 2mm'},
-  '100x150':{page:'100mm 150mm',margin:'0',w:96,per:3,cols:1,pad:'3mm 2mm',gap:'4mm'},
-  'a4':{page:'A4',margin:'8mm',w:93,per:12,cols:2,gap:'3mm'},
-  'letter':{page:'letter',margin:'8mm',w:93,per:10,cols:2,gap:'4mm'}};
-try{const s=localStorage.getItem('sammqr_psz');if(s&&PS[s])$('#psz').value=s}catch{}
-$('#psz').onchange=()=>{try{localStorage.setItem('sammqr_psz',$('#psz').value)}catch{}};
-if(inArtifact){$('#prtBox').hidden=true;$('#prtNo').hidden=false}
-$('#prtBtn').onclick=async()=>{
-  if(!cur.length)gen();
-  const P=PS[$('#psz').value],h=(P.w*420/900).toFixed(1);
-  $('#pageSize').textContent=`@page{size:${P.page};margin:${P.margin}}`;
-  const imgs=cur.map(f=>{const c=document.createElement('canvas');c.width=900;c.height=420;drawLabel(c,f);return c.toDataURL('image/png')});
-  let html='';for(let i=0;i<imgs.length;i+=P.per){html+=`<div class="pg" style="grid-template-columns:repeat(${P.cols},${P.w}mm);gap:${P.gap||0};padding:${P.pad||0}">`+imgs.slice(i,i+P.per).map(u=>`<img src="${u}" style="width:${P.w}mm;height:${h}mm" alt="">`).join('')+'</div>'}
-  const pr=$('#print');pr.innerHTML=html;
-  await Promise.all([...pr.querySelectorAll('img')].map(i=>i.decode().catch(()=>{})));
-  window.print();
-};
-
-/* ---------- Google Sheets sync ---------- */
-let cfg={};try{cfg=JSON.parse(localStorage.getItem('sammqr_cfg')||'{}')}catch{}
-let q=[];try{q=JSON.parse(localStorage.getItem('sammqr_q')||'[]')}catch{}
-const saveCfg=()=>{try{localStorage.setItem('sammqr_cfg',JSON.stringify(cfg))}catch{}};
-const saveQ=()=>{try{localStorage.setItem('sammqr_q',JSON.stringify(q))}catch{}};
-const st=m=>{$('#syncSt').textContent=m||(!cfg.url?'미설정 · Sin configurar':q.length?'미전송 '+q.length+'건 · Pendiente':'연결됨 · Conectado')};
-const showCfg=()=>{$('#sUrl').value=cfg.url||'';$('#sTok').value=cfg.tok||'';$('#sDev').value=cfg.dev||'';st()};
 let busy=false;
 async function flush(){
-  if(busy||!cfg.url||!q.length||!navigator.onLine)return;busy=true;
-  try{
-    const r=await fetch(cfg.url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({token:cfg.tok,device:cfg.dev||'',rows:q.slice(0,50)})});
-    const j=await r.json();if(!j.ok)throw new Error(j.err||'fail');
-    const got=new Set(j.got||[]);q=q.filter(x=>!got.has(x.uid));saveQ();
-    if(j.dups&&j.dups.length){const ds=new Set(j.dups);let ch=0;log.forEach(x=>{if(ds.has(x.uid)&&!x.dup){x.dup=true;ch=1}});if(ch){persist();renderLog();toast('다른 단말에서 이미 스캔됨 · Ya escaneado en otro equipo');beep(true)}}
-    st();busy=false;if(q.length)setTimeout(flush,300);return;
-  }catch(e){st(e.message==='token'?'접속 키 오류 · Clave incorrecta':'전송 실패, 대기 '+q.length+'건 · Sin conexión')}
-  busy=false;
+  if(busy||!online()||!q.length)return;busy=true;
+  try{const batch=q.slice(0,40);const j=await api({action:'tx',rows:batch});
+    const got=new Set(j.res.map(r=>r.uid));q=q.filter(x=>!got.has(x.uid));LS.set('q3_queue',q);
+    j.res.forEach(r=>{const f=feed.find(x=>x.uid===r.uid);if(f&&!r.dupTx){f.res=r.ok?(r.warn?'warn':'ok'):'no';f.msg=[r.msg,r.warn].filter(Boolean).join(' / ');if(r.lot)f.id=r.lot.id}});
+    LS.set('q3_feed',feed);renderFeed();
+    const late=j.res.filter(r=>!r.ok&&!r.dupTx);if(late.length){toast('미전송분 중 차단 '+late.length+'건 — 기록 확인');sound('no')}
+  }catch(e){}finally{busy=false;head();if(q.length&&online())setTimeout(flush,2000)}
 }
-$('#sSave').onclick=async()=>{
-  cfg={url:$('#sUrl').value.trim(),tok:$('#sTok').value.trim(),dev:$('#sDev').value.trim()};saveCfg();
-  if(!cfg.url){st();return}
-  if(!/^https:\/\/script\.google(usercontent)?\.com\//.test(cfg.url)){st('주소 형식 확인 필요');return}
-  st('연결 확인 중…');
-  try{const j=await(await fetch(cfg.url)).json();st(j.ok?'연결됨 · 시트 '+j.rows+'행':'응답 오류');flush()}catch{st('연결 실패 — 주소 확인')}
-};
-$('#sDev').onchange=()=>{cfg.dev=$('#sDev').value.trim();saveCfg()};
-$('#sSend').onclick=()=>{flush();toast(q.length?'재전송 중 · Reenviando':'미전송 없음 · Nada pendiente')};
-$('#sQr').onclick=()=>{
-  const cv=$('#cfgQr');if(!cfg.url){toast('먼저 주소·키를 저장하세요');return}
-  if(!cv.hidden){cv.hidden=true;return}
-  const qq=qrcode(0,'L');qq.addData('SAMMCFG|'+cfg.url+'|'+cfg.tok);qq.make();
-  const n=qq.getModuleCount(),s=Math.floor(360/(n+8)),o=Math.floor((360-s*n)/2),g=cv.getContext('2d');
-  g.fillStyle='#fff';g.fillRect(0,0,360,360);g.fillStyle='#000';
-  for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(qq.isDark(r,c))g.fillRect(o+c*s,o+r*s,s,s);
-  cv.hidden=false;
-};
-showCfg();
-window.addEventListener('online',flush);setInterval(flush,30000);setTimeout(flush,1500);
+async function sendNow(t){
+  t.uid=uidGen();t.at=nowStr();t.who=cfg.who||'';
+  const f={uid:t.uid,at:t.at,stage:t.stage,id:t.id||'',qty:t.qty??'',res:'q',msg:'전송 대기 · Pendiente'};feed.unshift(f);feed=feed.slice(0,300);LS.set('q3_feed',feed);
+  if(!cfg.url){f.res='no';f.msg='설정 탭에서 시트 연동을 먼저 하세요';renderFeed();return {ok:false,msg:f.msg,local:1}}
+  if(!navigator.onLine||q.length){q.push(t);LS.set('q3_queue',q);renderFeed();head();flush();return {ok:null,msg:'오프라인 — 연결되면 자동 전송·판정',queued:1}}
+  try{const j=await api({action:'tx',rows:[t]});const r=j.res[0];
+    f.res=r.ok?(r.warn?'warn':'ok'):'no';f.msg=[r.msg,r.warn].filter(Boolean).join(' / ');if(r.lot)f.id=r.lot.id;LS.set('q3_feed',feed);renderFeed();return r}
+  catch(e){if(/token/.test(e.message)){f.res='no';f.msg='접속 키 오류';renderFeed();return {ok:false,msg:'접속 키 오류 — 설정 확인'}}
+    q.push(t);LS.set('q3_queue',q);renderFeed();head();return {ok:null,msg:'전송 실패 — 대기열에 보관, 자동 재전송',queued:1}}
+}
+$('#sSave').onclick=async()=>{cfg={...cfg,url:$('#sUrl').value.trim(),tok:$('#sTok').value.trim(),dev:$('#sDev').value.trim(),who:$('#sWho').value.trim()};saveCfg();
+  if(!cfg.url){$('#syncSt').textContent='미설정';return}
+  $('#syncSt').textContent='연결 확인 중…';
+  try{const j=await(await fetch(cfg.url)).json();$('#syncSt').textContent=j.ok?(j.v>=3?`연결됨 · 등록 Lot ${j.lots}건`:'연결됨 — 단, 서버가 구버전(v2)입니다'):'응답 오류';flush()}catch{$('#syncSt').textContent='연결 실패 — 주소 확인'}};
+['sDev','sWho'].forEach(id=>$('#'+id).addEventListener('change',()=>{cfg[id==='sDev'?'dev':'who']=$('#'+id).value.trim();saveCfg()}));
+$('#sSend').onclick=()=>{flush();toast(q.length?'재전송 중':'미전송 없음')};
+$('#sQr').onclick=()=>{const cv=$('#cfgQr');if(!cfg.url){toast('먼저 주소·키를 저장하세요');return}if(!cv.hidden){cv.hidden=true;return}
+  const qq=qrcode(0,'L');qq.addData('SAMMCFG|'+cfg.url+'|'+cfg.tok);qq.make();const n=qq.getModuleCount(),s=Math.floor(360/(n+8)),o=Math.floor((360-s*n)/2),g=cv.getContext('2d');
+  g.fillStyle='#fff';g.fillRect(0,0,360,360);g.fillStyle='#000';for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(qq.isDark(r,c))g.fillRect(o+c*s,o+r*s,s,s);cv.hidden=false};
+window.addEventListener('online',()=>{head();flush()});window.addEventListener('offline',head);setInterval(flush,30000);
 
-/* ---------- PWA extras ---------- */
-if('serviceWorker' in navigator&&!inArtifact&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+/* ---------------- results ---------------- */
 let ac=null;document.addEventListener('pointerdown',()=>{try{ac=ac||new AudioContext()}catch{}},{once:true});
-const beep=dup=>{try{if(!ac)return;const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=dup?330:1200;g.gain.value=.15;o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+(dup?.35:.09))}catch{}};
-window.__beep=beep;
-let wl=null;window.__wake=async on=>{try{if(on&&navigator.wakeLock)wl=await navigator.wakeLock.request('screen');else if(wl){await wl.release();wl=null}}catch{}};
+function tone(f,d,at=0){try{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;g.gain.value=.15;o.connect(g).connect(ac.destination);o.start(ac.currentTime+at);o.stop(ac.currentTime+at+d)}catch{}}
+function sound(k){if(ac){if(k==='ok')tone(1200,.09);else if(k==='warn'){tone(900,.08);tone(900,.08,.14)}else tone(260,.45)}try{navigator.vibrate&&navigator.vibrate(k==='ok'?60:k==='warn'?[60,60,60]:[200,80,200])}catch{}}
+function show(r,id){
+  const k=r.ok===null?'warn':!r.ok?'no':r.warn?'warn':'ok';
+  const L=r.lot,s=ST[stage];
+  const v={ok:'처리 완료 · OK',warn:r.ok===null?'대기 · Pendiente':'경고 · Advertencia',no:'차단 · BLOQUEADO'}[k];
+  $('#res').className='card '+k;
+  $('#res').innerHTML=`<div class="verdict">${v} — ${esc(s.ko)}</div><div class="big">${esc(L?L.id:id||'')}</div><div class="msg">${esc(r.msg||'')}</div>${r.warn?`<div class="msg" style="color:var(--warn)">${esc(r.warn)}</div>`:''}`+
+   (L?`<dl><dt>상태</dt><dd><span class="badge ${esc(L.st)}">${esc(L.st)}</span></dd><dt>품번</dt><dd>${esc(L.pn)} · ${esc(KIND[L.kind]?.[0]||L.kind)}</dd><dt>창고 / 현장</dt><dd>${esc(L.wh)} / ${esc(L.fl)} ${esc(L.unit)}</dd>${L.link?`<dt>원재료 Lot</dt><dd>${esc(L.link)}</dd>`:''}</dl>`:'');
+  sound(k);
+}
+const SN=Object.fromEntries(Object.entries(ST).map(([k,s])=>[k,s.ko]));
+function renderFeed(){
+  $('#qn').textContent=q.length?`(미전송 ${q.length})`:'';
+  $('#feed tbody').innerHTML=feed.length?feed.slice(0,60).map(f=>`<tr><td class="n">${esc(f.at.slice(11,16))}</td><td>${esc(SN[f.stage]||f.stage)}</td><td>${esc(f.id)}</td><td class="n">${esc(f.qty)}</td><td><span class="r-${f.res}">${{ok:'OK',warn:'경고',no:'차단',q:'대기'}[f.res]||''}</span> ${esc(f.msg)}</td></tr>`).join(''):'<tr><td colspan="5" class="empty">기록 없음 · Sin registros</td></tr>';
+}
+function renderTot(){const t=sess[stage];$('#tot').innerHTML=t?`<span><b>${t.n}</b>처리 건수</span><span><b>${t.qty}</b>수량 합계</span><span><b>${t.no}</b>차단</span><button class="b alt" type="button" id="totClr" style="min-height:36px;padding:6px 12px">집계 초기화</button>`:'';if($('#totClr'))$('#totClr').onclick=()=>{delete sess[stage];renderTot()}}
+function tally(r,qty){const t=sess[stage]=sess[stage]||{n:0,qty:0,no:0};if(r.ok){t.n++;t.qty=Math.round((t.qty+(Number(qty)||0))*1000)/1000}else if(r.ok===false)t.no++;renderTot()}
 
-if(libsOk())gen();else window.addEventListener('load',()=>{gen();if(!libsOk())toast('라이브러리 로딩 실패 — 인터넷 연결 확인')});
+/* ---------------- scanning ---------------- */
+function parseCode(t){t=t.trim();const p=t.split('|');if(p[0]==='SAMM'&&p.length>3)return{type:p[2],id:p[3],pn:p[4]||''};return{type:'',id:t}}
+let lastT='',lastAt=0;
+function route(t,src){
+  t=String(t||'').trim();if(!t)return;
+  if(t.startsWith('SAMMCFG|')){const p=t.split('|');cfg={...cfg,url:p[1]||'',tok:p[2]||''};saveCfg();showCfg();toast('시트 연동 설정 완료 — 설정 탭에서 단말 이름 입력');sound('ok');return}
+  const now=Date.now();if(t===lastT&&now-lastAt<(src==='cam'?4000:800))return;lastT=t;lastAt=now;
+  if(!$('#v-find').hidden){$('#findIn').value=parseCode(t).id;find();return}
+  if(!$('#v-lab').hidden){$('#reId').value=parseCode(t).id;return}
+  work(parseCode(t));
+}
+async function work(c){
+  const id=c.id;
+  if(stage==='PRD'){ // 생산: 스캔 = 투입 원재료 연결
+    if(c.type&&c.type!=='RM'){show({ok:false,msg:'원재료 Lot QR이 아닙니다'},id);return}
+    if(links.includes(id)){toast('이미 추가됨');return}
+    links.push(id);drawLinks();sound('ok');toast('투입 Lot 추가: '+id);return}
+  if(stage==='RCV'){show({ok:false,msg:'입고는 위 입력란 작성 후 "입고 등록"을 누르세요'},id);return}
+  if(c.type==='LOC'||c.type==='PLT'){show({ok:false,msg:'위치/팔레트 QR은 이 단계에서 처리하지 않습니다'},id);return}
+  const t={stage,id};
+  const qv=P.f_qty;
+  if(stage==='ISS'){t.ref=P.f_ref||'';if(qv)t.qty=+qv}
+  if(stage==='RTN'){if(!qv){show({ok:false,msg:'반납 수량을 먼저 입력하세요'},id);return}t.qty=+qv;t.ref=P.f_ref||''}
+  if(stage==='INS'){t.result=P.f_res||'OK';t.reason=P.f_reason||''}
+  if(stage==='SHP'){if(!P.f_ref){show({ok:false,msg:'고객 / 출하지시를 먼저 입력하세요'},id);return}t.ref=P.f_ref}
+  if(stage==='RMA'||stage==='SCR'){if(!P.f_reason){show({ok:false,msg:'사유를 먼저 입력하세요'},id);return}t.reason=P.f_reason;if(qv)t.qty=+qv}
+  $('#res').className='card';$('#res').innerHTML='<div class="verdict">처리 중… · Procesando</div><div class="big">'+esc(id)+'</div>';
+  const r=await sendNow(t);show(r,id);tally(r,t.qty??r.lot?.init);
+  if(stage==='RTN'&&r.ok){P.f_qty='';LS.set('q3_params',P);$('#f_qty').value=''}
+}
+async function create(){
+  const S=stage,btn=$('#go');
+  if(!online()){show({ok:false,msg:'Lot 번호 발행은 온라인에서만 가능합니다 · Requiere conexión'});return}
+  const n=Math.max(1,Math.min(100,parseInt(P.f_cnt||'1')||1)),qty=+P.f_qty;
+  if(!P.f_pn||!(qty>0)){show({ok:false,msg:'품번과 수량을 입력하세요'});return}
+  const rows=Array.from({length:n},()=>({uid:uidGen(),at:nowStr(),who:cfg.who||'',stage:S,kind:P.f_kind,pn:P.f_pn,qty,ref:P.f_ref||'',links:S==='PRD'?[...links]:undefined}));
+  btn.disabled=true;btn.textContent='발행 중…';
+  try{const j=await api({action:'tx',rows});
+    const ok=j.res.filter(r=>r.ok),bad=j.res.filter(r=>!r.ok);
+    j.res.forEach((r,i)=>{feed.unshift({uid:rows[i].uid,at:rows[i].at,stage:S,id:r.lot?.id||'',qty,res:r.ok?(r.warn?'warn':'ok'):'no',msg:[r.msg,r.warn].filter(Boolean).join(' / ')})});LS.set('q3_feed',feed);renderFeed();
+    if(ok.length){const first=ok[0];show({...first,msg:`${ok.length}건 등록 · ${first.lot.id}${ok.length>1?' ~ '+ok[ok.length-1].lot.id:''}`},'');
+      const labs=ok.map(r=>labOf(r.lot));newLabelsUI(labs);tally({ok:true},qty*ok.length);sess[S].n+=ok.length-1;renderTot();
+      if(S==='PRD'){links=[];drawLinks()}}
+    else show(bad[0],'');
+  }catch(e){show({ok:false,msg:'서버 오류: '+e.message})}
+  finally{btn.disabled=false;btn.textContent=S==='RCV'?'입고 등록 + 라벨 · Registrar':'생산 등록 + 박스 라벨 · Registrar'}
+}
+$('#gun').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();route(e.target.value,'gun');e.target.value=''}});
+
+/* camera */
+let stream=null,raf=0,wl=null;
+async function camOn(){
+  if(stream)return camOff();
+  try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment',width:{ideal:1280}}})}catch{toast('카메라를 쓸 수 없습니다 — "사진" 버튼을 쓰세요');return}
+  const v=$('#cam video');v.srcObject=stream;$('#cam').classList.add('on');await v.play().catch(()=>{});
+  try{wl=await navigator.wakeLock?.request('screen')}catch{}
+  const c=document.createElement('canvas'),g=c.getContext('2d',{willReadFrequently:true});let last=0;
+  const tick=t=>{raf=requestAnimationFrame(tick);if(t-last<130||v.readyState<2)return;last=t;const k=Math.min(1,720/v.videoWidth);c.width=v.videoWidth*k|0;c.height=v.videoHeight*k|0;g.drawImage(v,0,0,c.width,c.height);
+    const r=jsQR(g.getImageData(0,0,c.width,c.height).data,c.width,c.height,{inversionAttempts:'dontInvert'});if(r){$('#camMsg').textContent='읽음: '+parseCode(r.data).id;route(r.data,'cam')}};
+  raf=requestAnimationFrame(tick);
+}
+function camOff(){if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}cancelAnimationFrame(raf);$('#cam').classList.remove('on');try{wl&&wl.release()}catch{}wl=null}
+$$('[data-cam]').forEach(b=>b.onclick=camOn);$('#camStop').onclick=camOff;
+$('#photo').onchange=e=>{const f=e.target.files[0];if(!f)return;const img=new Image();img.onload=()=>{let ok=false;for(const max of[1400,900,600]){const k=Math.min(1,max/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=img.width*k|0;c.height=img.height*k|0;const g=c.getContext('2d');g.drawImage(img,0,0,c.width,c.height);const r=jsQR(g.getImageData(0,0,c.width,c.height).data,c.width,c.height,{inversionAttempts:'attemptBoth'});if(r){lastT='';route(r.data,'photo');ok=true;break}}if(!ok)toast('QR을 찾지 못함 — 더 가까이, 밝게');URL.revokeObjectURL(img.src)};img.src=URL.createObjectURL(f);e.target.value=''};
+
+/* ---------------- lookup ---------------- */
+async function find(){
+  const id=$('#findIn').value.trim();if(!id)return;
+  if(!online()){$('#findCard').innerHTML='<div class="card no"><div class="msg">조회는 온라인에서만 가능합니다</div></div>';return}
+  $('#findCard').innerHTML='<div class="card"><div class="verdict">조회 중…</div></div>';
+  try{const j=await api({action:'lookup',id});const L=j.lot;
+    if(!L){$('#findCard').innerHTML=`<div class="card no"><div class="verdict">미등록</div><div class="big">${esc(id)}</div><div class="msg">등록되지 않은 ID입니다</div></div>`}
+    else $('#findCard').innerHTML=`<div class="card"><div class="verdict">${esc(KIND[L.kind]?.[0]||L.kind)}</div><div class="big">${esc(L.id)}</div><dl><dt>상태</dt><dd><span class="badge ${esc(L.st)}">${esc(L.st)}</span></dd><dt>품번</dt><dd>${esc(L.pn)}</dd><dt>최초 수량</dt><dd>${esc(L.init)} ${esc(L.unit)}</dd><dt>창고 / 현장</dt><dd>${esc(L.wh)} / ${esc(L.fl)} ${esc(L.unit)}</dd>${L.link?`<dt>원재료 Lot</dt><dd>${esc(L.link)}</dd>`:''}${L.note?`<dt>비고</dt><dd>${esc(L.note)}</dd>`:''}</dl><div class="btns"><button class="b alt" type="button" id="rePrint">라벨 재발행</button></div></div>`;
+    if(L)$('#rePrint').onclick=()=>printLabels([labOf(L)]);
+    $('#hist tbody').innerHTML=j.hist.length?j.hist.map(h=>`<tr><td class="n">${esc(String(h.at).slice(5,16))}</td><td>${esc(h.stage)}</td><td>${esc(h.id)}</td><td class="n">${esc(h.qty)} ${esc(h.unit)}</td><td>${esc(h.ref)}</td><td><span class="${h.res==='OK'?'r-ok':h.res==='경고'?'r-warn':'r-no'}">${esc(h.res)}</span> ${esc(h.msg)}</td></tr>`).join(''):'<tr><td colspan="6" class="empty">이력 없음</td></tr>';
+    $('#kids').innerHTML=j.children.length?`<h3 style="margin-top:16px">이 원재료가 투입된 박스 (${j.children.length})</h3><div class="chips">${j.children.map(c=>`<span class="chip" style="padding-right:12px">${esc(c.id)} · ${esc(c.pn)} · ${esc(c.st)}</span>`).join('')}</div>`:'';
+  }catch(e){$('#findCard').innerHTML=`<div class="card no"><div class="msg">조회 실패: ${esc(e.message)}</div></div>`}
+}
+$('#findBtn').onclick=find;$('#findIn').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();route(e.target.value,'gun')}});
+
+/* ---------------- labels ---------------- */
+function labOf(L){const ty=['RES','CMP'].includes(L.kind)?'RM':L.kind;return{ty,sub:KIND[L.kind]?.[0]||'',id:L.id,pn:L.pn,qty:L.init+' '+L.unit,date:today()}}
+function payload(l){return['SAMM','v1',l.ty,l.id,l.pn||'',l.qty||'',l.date||''].join('|')}
+function fit(g,t,x,y,w,sz,wt){let z=sz;do{g.font=wt+' '+z+'px "Inter Tight",Inter,Arial,sans-serif';z-=2}while(g.measureText(t).width>w&&z>12);g.fillText(t,x,y)}
+function drawLabel(cv,l){
+  const g=cv.getContext('2d'),W=cv.width,H=cv.height;g.fillStyle='#fff';g.fillRect(0,0,W,H);
+  if(typeof qrcode!=='function'){g.fillStyle='#e8251a';g.font='600 28px Arial';g.fillText('QR 라이브러리 로딩 실패',30,60);return}
+  qrcode.stringToBytes=qrcode.stringToBytesFuncs['UTF-8'];const qq=qrcode(0,'M');qq.addData(payload(l));qq.make();
+  const n=qq.getModuleCount(),box=H-40,s=Math.floor(box/(n+4)),off=20+Math.floor((box-s*n)/2);
+  g.fillStyle='#000';for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(qq.isDark(r,c))g.fillRect(off+c*s,off+r*s,s,s);
+  const x=H+10,ty=LT[l.ty]||[l.ty,''];g.fillStyle='#e8251a';g.fillRect(x,24,W-x-24,52);
+  g.fillStyle='#fff';fit(g,ty[0]+(l.sub&&l.ty==='RM'?' · '+l.sub:'')+' · '+ty[1],x+14,60,W-x-52,28,700);
+  g.fillStyle='#000';fit(g,l.id,x,140,W-x-24,44,700);
+  const rows=l.ty==='LOC'?[['구역','Zona '+l.id.split('-')[0]]]:l.ty==='PLT'?[['일자 Fecha',l.date]]:[['품번 P/N',l.pn],['수량 Cant.',l.qty],['일자 Fecha',l.date]];
+  rows.forEach(([a,b],i)=>{g.fillStyle='#5b656d';g.font='500 26px Inter,Arial,sans-serif';g.fillText(a,x,200+i*52);g.fillStyle='#000';fit(g,String(b),x+170,200+i*52,W-x-194,26,500)});
+  g.fillStyle='#5b656d';g.font='500 18px Inter,Arial,sans-serif';g.fillText('SAMM Apodaca',x,H-24);
+}
+const canvasOf=l=>{const c=document.createElement('canvas');c.width=900;c.height=420;drawLabel(c,l);return c};
+const PS={'100x50':{page:'100mm 50mm',margin:'0',w:96,per:1,cols:1,pad:'2.6mm 2mm'},'100x150':{page:'100mm 150mm',margin:'0',w:96,per:3,cols:1,pad:'3mm 2mm',gap:'4mm'},'a4':{page:'A4',margin:'8mm',w:93,per:12,cols:2,gap:'3mm'},'letter':{page:'letter',margin:'8mm',w:93,per:10,cols:2,gap:'4mm'}};
+$('#psz').value=LS.get('sammqr_psz','100x50');$('#psz').onchange=()=>LS.set('sammqr_psz',$('#psz').value);
+async function printLabels(labs){
+  const P2=PS[$('#psz').value]||PS['100x50'],h=(P2.w*420/900).toFixed(1);
+  $('#pageSize').textContent=`@page{size:${P2.page};margin:${P2.margin}}`;
+  const imgs=labs.map(l=>canvasOf(l).toDataURL('image/png'));let html='';
+  for(let i=0;i<imgs.length;i+=P2.per)html+=`<div class="pg" style="grid-template-columns:repeat(${P2.cols},${P2.w}mm);gap:${P2.gap||0};padding:${P2.pad||0}">`+imgs.slice(i,i+P2.per).map(u=>`<img src="${u}" style="width:${P2.w}mm;height:${h}mm" alt="">`).join('')+'</div>';
+  const pr=$('#print');pr.innerHTML=html;await Promise.all([...pr.querySelectorAll('img')].map(i=>i.decode().catch(()=>{})));window.print();
+}
+function newLabelsUI(labs){
+  const w=$('#newLabels');w.innerHTML=`<h3 style="margin-top:18px">발행된 라벨 ${labs.length}장 · Etiquetas</h3><div class="btns" style="margin-top:8px"><button class="b red" type="button" id="nlPrint">라벨 인쇄 · Imprimir</button></div><div class="labels"></div>`;
+  const box=w.querySelector('.labels');labs.slice(0,12).forEach(l=>box.appendChild(canvasOf(l)));
+  if(labs.length>12)box.insertAdjacentHTML('beforeend',`<p class="hint">외 ${labs.length-12}장</p>`);
+  $('#nlPrint').onclick=()=>printLabels(labs);
+}
+/* manual labels */
+const bump=(id,k)=>{const m=id.match(/^(.*?)(\d+)$/);if(!m)return k?id+'-'+(k+1):id;return m[1]+String(+m[2]+k).padStart(m[2].length,'0')};
+let manual=[];
+function genManual(){const n=Math.max(1,Math.min(200,+$('#lcnt').value||1)),base=$('#lid').value.trim()||'A-01-01';manual=Array.from({length:n},(_,k)=>({ty:$('#lty').value,id:bump(base,k),date:today()}));drawLabel($('#label'),manual[0]);const sh=$('#lsheet');sh.innerHTML='';if(n>1)manual.slice(0,24).forEach(l=>sh.appendChild(canvasOf(l)))}
+$('#lf').onsubmit=e=>{e.preventDefault();genManual()};$('#lty').onchange=()=>{$('#lid').value=$('#lty').value==='LOC'?'A-01-01':'PLT-'+today().replaceAll('-','')+'-01';genManual()};
+$('#lprint').onclick=()=>{if(!manual.length)genManual();printLabels(manual)};
+$('#reBtn').onclick=async()=>{const id=$('#reId').value.trim();if(!id)return;if(!online()){toast('재발행은 온라인에서 가능');return}
+  try{const j=await api({action:'lookup',id});if(!j.lot){toast('미등록 ID');return}const l=labOf(j.lot);drawLabel($('#label'),l);manual=[l];$('#lsheet').innerHTML='';toast('미리보기 완료 — 인쇄를 누르세요')}catch(e){toast('조회 실패')}};
+
+/* ---------------- misc ---------------- */
+$('#csvCopy').onclick=async()=>{const csv=[['time','stage','id','qty','result','message'],...feed.map(f=>[f.at,SN[f.stage]||f.stage,f.id,f.qty,f.res,f.msg])].map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');try{await navigator.clipboard.writeText(csv);toast('복사됨 — 엑셀에 붙여넣기')}catch{toast('복사 불가')}};
+let armed=0;$('#feedClr').onclick=()=>{if(Date.now()-armed>3000){armed=Date.now();toast('한 번 더 누르면 삭제');return}feed=[];LS.set('q3_feed',feed);renderFeed();toast('삭제됨')};
+const tabs=['work','find','lab','set'];
+function tab(k){tabs.forEach(x=>{$('#t-'+x).setAttribute('aria-selected',x===k);$('#v-'+x).hidden=x!==k});if(k==='work')$('#gun').focus();if(k==='find')$('#findIn').focus();if(k==='lab'&&!manual.length)genManual()}
+tabs.forEach(x=>$('#t-'+x).onclick=()=>tab(x));
+if('serviceWorker' in navigator&&location.protocol!=='file:'&&window.top===window.self)navigator.serviceWorker.register('sw.js').catch(()=>{});
+
+showCfg();setStage(stage);renderFeed();setTimeout(flush,1500);
+if(!cfg.url)setTimeout(()=>toast('처음 사용: 설정 QR을 스캔하거나 설정 탭에서 연동하세요'),800);
 }
 </script>
 </body>
