@@ -63,6 +63,11 @@ td.n{text-align:right;white-space:nowrap}
 @media(max-width:760px){.view{grid-template-columns:minmax(0,1fr)}.view>.stage,.view>.scanpane{order:-1}}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;color:var(--mute)}.stack td:empty{display:none}.tabs button{padding:12px 14px}}
 @media(prefers-reduced-motion:reduce){#toast{transition:none}}
+.sync{margin-top:16px;border:1.5px solid var(--line);border-radius:10px;padding:12px 14px}
+.sync summary{cursor:pointer;font-weight:600;min-height:28px}
+#syncSt{color:var(--mute);font-weight:500}
+#cfgQr{display:block;margin:12px auto 0;width:220px;height:220px;background:#fff;border-radius:6px}
+#cfgQr[hidden]{display:none}
 .prt{margin-top:18px;padding-top:6px;border-top:1px solid var(--line)}
 #print{display:none}
 @media print{
@@ -157,6 +162,22 @@ td.n{text-align:right;white-space:nowrap}
     <input id="gun" placeholder="여기에 스캔 후 Enter · Escanee aquí">
     <p class="hint">휴대폰: "사진으로 인식"을 누르면 카메라 앱이 열립니다. 라벨을 가득 차게 찍으세요.</p>
     <div class="read" id="res" style="margin-top:16px"><div class="empty">아직 스캔 없음 · Sin lecturas</div></div>
+    <details class="sync" id="syncBox">
+      <summary>Google Sheets 연동 · <span id="syncSt">미설정</span></summary>
+      <label for="sUrl">웹 앱 주소 · URL de la app web</label>
+      <input id="sUrl" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off">
+      <label for="sTok">접속 키 · Clave</label>
+      <input id="sTok" autocomplete="off">
+      <label for="sDev">단말 이름 · Nombre del equipo</label>
+      <input id="sDev" placeholder="예: 입고-01 / Recibo-01">
+      <div class="btns">
+        <button class="b" id="sSave" type="button">저장·연결 테스트 · Probar</button>
+        <button class="b alt" id="sSend" type="button">미전송 재전송 · Reenviar</button>
+        <button class="b alt" id="sQr" type="button">설정 QR 보기 · QR de configuración</button>
+      </div>
+      <canvas id="cfgQr" width="360" height="360" hidden></canvas>
+      <p class="hint">다른 단말은 이 설정 QR을 스캔하면 주소·키가 자동 입력됩니다. 단말 이름만 따로 입력하세요.<br>Los demás equipos escanean este QR para configurarse.</p>
+    </details>
   </div>
   <div class="scanpane">
     <div class="cam" id="cam"><p>카메라 버튼을 누르거나, 사진·스캐너로 인식하세요.<br>Pulse Cámara, o use foto / lector.</p></div>
@@ -243,9 +264,13 @@ const persist=()=>{try{localStorage.setItem('sammqr',JSON.stringify(log.slice(0,
 function parse(t){const p=t.split('|');if(p[0]==='SAMM'&&TY[p[2]])return{ty:p[2],id:p[3],pn:p[4]||'',qty:p[5]||'',dt:p[6]||'',raw:t};return{ty:'',id:t,pn:'',qty:'',dt:'',raw:t}}
 let lastT='',lastAt=0;
 function onCode(t,src){
-  t=t.trim();if(!t)return;const now=Date.now();if(t===lastT&&now-lastAt<(src==='카메라'?10000:2500)){if(src==='카메라')lastAt=now;return}lastT=t;lastAt=now;
+  t=t.trim();if(!t)return;
+  if(t.startsWith('SAMMCFG|')){const p=t.split('|');cfg={...cfg,url:p[1]||'',tok:p[2]||''};saveCfg();showCfg();toast('시트 연동 설정 완료 · Configurado');$('#syncBox').open=true;$('#sDev').focus();flush();return}
+  const now=Date.now();if(t===lastT&&now-lastAt<(src==='카메라'?10000:2500)){if(src==='카메라')lastAt=now;return}lastT=t;lastAt=now;
   const r=parse(t),dup=log.some(x=>x.raw===t);
-  const e={...r,at:new Date().toLocaleString('sv-SE').slice(0,19),src,dup};log.unshift(e);persist();renderLog();
+  const uid=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2));
+  const e={...r,at:new Date().toLocaleString('sv-SE').slice(0,19),src,dup,uid};log.unshift(e);persist();renderLog();
+  if(cfg.url){q.push({uid,at:e.at,ty:r.ty,id:r.id,pn:r.pn,qty:r.qty,dt:r.dt,src,raw:t});saveQ();st();flush()}
   const box=$('#res');box.className='read '+(dup?'dup':'ok');
   const ty=r.ty?TY[r.ty]:['외부 코드','Código externo'];
   box.innerHTML=`<span class="tag${dup?' dup':''}">${dup?'중복 스캔 · Duplicado':'인식 완료 · Leído'}</span><div class="k">${esc(r.id)}</div>
@@ -302,6 +327,46 @@ $('#prtBtn').onclick=async()=>{
   await Promise.all([...pr.querySelectorAll('img')].map(i=>i.decode().catch(()=>{})));
   window.print();
 };
+
+/* ---------- Google Sheets sync ---------- */
+let cfg={};try{cfg=JSON.parse(localStorage.getItem('sammqr_cfg')||'{}')}catch{}
+let q=[];try{q=JSON.parse(localStorage.getItem('sammqr_q')||'[]')}catch{}
+const saveCfg=()=>{try{localStorage.setItem('sammqr_cfg',JSON.stringify(cfg))}catch{}};
+const saveQ=()=>{try{localStorage.setItem('sammqr_q',JSON.stringify(q))}catch{}};
+const st=m=>{$('#syncSt').textContent=m||(!cfg.url?'미설정 · Sin configurar':q.length?'미전송 '+q.length+'건 · Pendiente':'연결됨 · Conectado')};
+const showCfg=()=>{$('#sUrl').value=cfg.url||'';$('#sTok').value=cfg.tok||'';$('#sDev').value=cfg.dev||'';st()};
+let busy=false;
+async function flush(){
+  if(busy||!cfg.url||!q.length||!navigator.onLine)return;busy=true;
+  try{
+    const r=await fetch(cfg.url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({token:cfg.tok,device:cfg.dev||'',rows:q.slice(0,50)})});
+    const j=await r.json();if(!j.ok)throw new Error(j.err||'fail');
+    const got=new Set(j.got||[]);q=q.filter(x=>!got.has(x.uid));saveQ();
+    if(j.dups&&j.dups.length){const ds=new Set(j.dups);let ch=0;log.forEach(x=>{if(ds.has(x.uid)&&!x.dup){x.dup=true;ch=1}});if(ch){persist();renderLog();toast('다른 단말에서 이미 스캔됨 · Ya escaneado en otro equipo');beep(true)}}
+    st();busy=false;if(q.length)setTimeout(flush,300);return;
+  }catch(e){st(e.message==='token'?'접속 키 오류 · Clave incorrecta':'전송 실패, 대기 '+q.length+'건 · Sin conexión')}
+  busy=false;
+}
+$('#sSave').onclick=async()=>{
+  cfg={url:$('#sUrl').value.trim(),tok:$('#sTok').value.trim(),dev:$('#sDev').value.trim()};saveCfg();
+  if(!cfg.url){st();return}
+  if(!/^https:\/\/script\.google(usercontent)?\.com\//.test(cfg.url)){st('주소 형식 확인 필요');return}
+  st('연결 확인 중…');
+  try{const j=await(await fetch(cfg.url)).json();st(j.ok?'연결됨 · 시트 '+j.rows+'행':'응답 오류');flush()}catch{st('연결 실패 — 주소 확인')}
+};
+$('#sDev').onchange=()=>{cfg.dev=$('#sDev').value.trim();saveCfg()};
+$('#sSend').onclick=()=>{flush();toast(q.length?'재전송 중 · Reenviando':'미전송 없음 · Nada pendiente')};
+$('#sQr').onclick=()=>{
+  const cv=$('#cfgQr');if(!cfg.url){toast('먼저 주소·키를 저장하세요');return}
+  if(!cv.hidden){cv.hidden=true;return}
+  const qq=qrcode(0,'L');qq.addData('SAMMCFG|'+cfg.url+'|'+cfg.tok);qq.make();
+  const n=qq.getModuleCount(),s=Math.floor(360/(n+8)),o=Math.floor((360-s*n)/2),g=cv.getContext('2d');
+  g.fillStyle='#fff';g.fillRect(0,0,360,360);g.fillStyle='#000';
+  for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(qq.isDark(r,c))g.fillRect(o+c*s,o+r*s,s,s);
+  cv.hidden=false;
+};
+showCfg();
+window.addEventListener('online',flush);setInterval(flush,30000);setTimeout(flush,1500);
 
 /* ---------- PWA extras ---------- */
 if('serviceWorker' in navigator&&!inArtifact&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').catch(()=>{});
