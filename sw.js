@@ -1,5 +1,5 @@
 // SAMM QR — 오프라인 캐시. 앱 수정 시 VER 숫자를 올릴 것.
-const VER = 'samm-qr-v6';
+const VER = 'samm-qr-v7';
 const CDN = ['https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js', 'https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js'];
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
 
