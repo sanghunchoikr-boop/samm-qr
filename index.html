@@ -33,7 +33,7 @@ header{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:end;justify-content
 main{max-width:1240px;margin:auto;padding:0 max(4vw,14px) 120px}
 .view{background:var(--panel);border-radius:0 12px 12px 12px;padding:clamp(14px,2.6vw,26px)}
 .view[hidden]{display:none}
-.stages{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:18px}
+.stages{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:18px}
 .stages button{border:1.5px solid var(--line);background:var(--panel);color:var(--ink);border-radius:10px;padding:10px 8px;text-align:left;cursor:pointer;min-height:64px;font:600 15px Inter;display:flex;flex-direction:column;gap:2px}
 .stages button small{font-weight:500;color:var(--mute);font-size:12px}
 .stages button b{font:700 12px Inter;color:var(--mute)}
@@ -96,7 +96,7 @@ td.n{text-align:right;white-space:nowrap}
 #cfgQr[hidden]{display:none}
 .sumhead{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;margin-bottom:14px}
 .sumhead .seg{width:auto}.sumhead .seg button{padding:0 16px}
-.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:10px}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:10px}
 .kpi{border:1.5px solid var(--line);border-radius:10px;padding:10px 12px}
 .kpi .k1{font-size:13px;font-weight:600;color:var(--mute)}
 .kpi .k2{font:700 28px "Inter Tight",Inter,sans-serif;line-height:1.15}
@@ -106,9 +106,26 @@ td.n{text-align:right;white-space:nowrap}
 .sec{margin-top:22px}.sec h3{margin-bottom:6px}
 .hold h3{color:var(--red)}
 td a,td button.lnk{color:inherit;font:inherit;background:none;border:0;padding:0;text-decoration:underline;cursor:pointer;text-align:left}
-@media(max-width:760px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.kpi{padding:8px}.kpi .k2{font-size:22px}.kpi .k1,.kpi .k3{font-size:12px}}
+.flow{display:flex;flex-wrap:wrap;align-items:stretch;gap:6px;margin:6px 0 4px}
+#flowMain{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) auto minmax(0,1fr) auto minmax(0,1fr) auto minmax(0,1fr)}
+.seg button{white-space:nowrap}
+.area{flex:1 1 150px;border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--panel);text-align:left;color:var(--ink);font:inherit;cursor:pointer;min-height:96px}
+.area.ext{background:var(--bg);border-style:dashed}
+.area[aria-pressed=true]{border-color:var(--red);box-shadow:inset 0 0 0 1.5px var(--red)}
+.area .an{font-weight:700;font-size:15px}.area .ae{font-size:12px;color:var(--mute)}
+.area .aq{font:700 19px "Inter Tight",Inter,sans-serif;margin-top:4px;line-height:1.2}
+.area .as{font-size:12px;color:var(--mute)}
+.arw{flex:0 0 auto;display:flex;flex-direction:column;justify-content:center;align-items:center;font-size:12px;color:var(--mute);min-width:64px;text-align:center;line-height:1.3}
+.arw b{color:var(--ink);font-size:13px}.arw .bk{color:var(--mute)}
+.exflow{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0}
+.exflow span{background:var(--redbg);border-radius:99px;padding:4px 12px;font-size:13px}
+.exflow span.n0{background:var(--bg)}
+.mvbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.mvbar select,.mvbar input{width:auto;min-width:150px}
+@media(max-width:760px){.flow,#flowMain{display:flex;flex-direction:column}.arw{flex-direction:row;gap:8px;min-height:28px}.area{min-height:0}}
 #print{display:none}
-@media(max-width:760px){.work,.two{grid-template-columns:minmax(0,1fr)}.stages{grid-template-columns:repeat(2,minmax(0,1fr))}.stages button{min-height:54px;padding:8px}}
+@media(max-width:760px){.work,.two{grid-template-columns:minmax(0,1fr)}.stages button{min-height:54px;padding:7px 8px;font-size:14px}.stages button small{font-size:11px}}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:2px 0;padding-inline-start:6.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6em;margin-inline-start:-6.5em;color:var(--mute)}.stack td:empty{display:none}.tabs button{padding:12px 11px;font-size:14px}}
 @media(prefers-reduced-motion:reduce){#toast{transition:none}}
 @media print{body>*:not(#print){display:none!important}body{background:#fff;margin:0;padding:0}#print{display:block}#print .pg{break-after:page;display:grid;align-content:start;justify-content:center}#print .pg:last-child{break-after:auto}#print img{display:block}}
@@ -124,6 +141,7 @@ td a,td button.lnk{color:inherit;font:inherit;background:none;border:0;padding:0
   <nav class="tabs" role="tablist">
     <button role="tab" id="t-work" aria-selected="true">작업 · Operación</button>
     <button role="tab" id="t-sum" aria-selected="false">현황 · Resumen</button>
+    <button role="tab" id="t-mov" aria-selected="false">이동 · Movimientos</button>
     <button role="tab" id="t-find" aria-selected="false">조회 · Consulta</button>
     <button role="tab" id="t-lab" aria-selected="false">라벨 · Etiquetas</button>
     <button role="tab" id="t-set" aria-selected="false">설정 · Ajustes</button>
@@ -171,7 +189,7 @@ td a,td button.lnk{color:inherit;font:inherit;background:none;border:0;padding:0
   <div class="two">
     <div>
       <div class="sec hold"><h3>보류 중 · Retenidos <span id="holdN"></span></h3><div class="scroll"><table class="stack" id="tHold"><thead><tr><th>ID</th><th>품번</th><th>수량</th><th>사유</th><th>마지막 단계</th></tr></thead><tbody></tbody></table></div></div>
-      <div class="sec"><h3>원재료 재고 · Inventario MP</h3><div class="scroll"><table class="stack" id="tRm"><thead><tr><th>품번</th><th>구분</th><th>창고</th><th>현장</th><th>가용 Lot</th><th>보류</th></tr></thead><tbody></tbody></table></div></div>
+      <div class="sec"><h3>원재료 재고 · Inventario MP</h3><div class="scroll"><table class="stack" id="tRm"><thead><tr><th>품번</th><th>구분</th><th>창고</th><th>IQC 대기</th><th>현장</th><th>가용 Lot</th><th>보류</th></tr></thead><tbody></tbody></table></div></div>
     </div>
     <div>
       <div class="sec"><h3>제품 재고 · Inventario PT (박스 / 수량)</h3><div class="scroll"><table class="stack" id="tPd"><thead><tr><th>품번</th><th>구분</th><th>검사대기</th><th>출하 가능</th><th>보류</th></tr></thead><tbody></tbody></table></div></div>
@@ -179,6 +197,27 @@ td a,td button.lnk{color:inherit;font:inherit;background:none;border:0;padding:0
     </div>
   </div>
   <div class="sec"><h3>최근 작업 (전체 단말) · Últimos movimientos</h3><div class="scroll"><table class="stack" id="tRec"><thead><tr><th>시각</th><th>단말</th><th>단계</th><th>ID</th><th>품번</th><th>수량</th><th>결과</th></tr></thead><tbody></tbody></table></div><div class="btns"><button class="b alt" type="button" id="recMore" hidden>더 보기 · Ver más</button></div></div>
+</section>
+
+<!-- ================= 이동 ================= -->
+<section class="view" id="v-mov" hidden>
+  <div class="sumhead">
+    <h2 style="margin:0">창고 이동 현황 · Movimientos entre áreas</h2>
+    <div class="mvbar">
+      <div class="seg" id="movDays"><button type="button" data-d="1">오늘</button><button type="button" data-d="7">7일</button><button type="button" data-d="30">30일</button></div>
+      <select id="movArea" aria-label="구역"><option value="">전체 구역 · Todas</option></select>
+      <input id="movPn" placeholder="품번 검색 · No. parte" aria-label="품번 검색">
+      <button class="b alt" type="button" id="movRe">새로고침</button>
+    </div>
+  </div>
+  <p class="hint" id="movAt" style="margin-top:-6px">각 단계 스캔이 물건을 어느 구역에서 어느 구역으로 옮겼는지 보여줍니다 · Basado en los escaneos de cada etapa</p>
+  <div class="flow" id="flowMain"></div>
+  <div class="flow" id="flowSide"></div>
+  <div class="exflow" id="flowEx"></div>
+  <div class="two">
+    <div class="sec"><h3>구역별 재고 · Inventario por área <span id="stkN" class="r-q"></span></h3><div class="scroll"><table class="stack" id="tStk"><thead><tr><th>구역</th><th>품번</th><th>구분</th><th>수량</th><th>Lot·박스</th><th>세부</th></tr></thead><tbody></tbody></table></div></div>
+    <div class="sec"><h3>이동 내역 · Movimientos <span id="mvN" class="r-q"></span></h3><div class="scroll"><table class="stack" id="tMv"><thead><tr><th>시각</th><th>단계</th><th>ID</th><th>품번</th><th>이동</th><th>수량</th><th>단말</th></tr></thead><tbody></tbody></table></div><div class="btns"><button class="b alt" type="button" id="mvMore" hidden>더 보기 · Ver más</button></div></div>
+  </div>
 </section>
 
 <!-- ================= 조회 ================= -->
@@ -272,15 +311,16 @@ const LT={RM:['원재료 Lot','Materia prima'],FG:['완제품 박스','Producto 
 
 /* ---------------- stages ---------------- */
 const ST={
- RCV:{n:'①',ko:'원재료 입고',es:'Recibo MP',create:'RM',hint:'입력 후 "입고 등록"을 누르면 Lot 번호가 발행되고 라벨이 인쇄됩니다.'},
- ISS:{n:'②',ko:'원재료 불출',es:'Salida MP',hint:'불출 수량을 비우면 창고 잔량 전량 불출. 보류 Lot은 차단, 먼저 입고된 Lot이 있으면 FIFO 경고.'},
- RTN:{n:'③',ko:'원재료 반납',es:'Devolución MP',hint:'남은 수량(Resin은 kg)을 입력하고 Lot QR을 스캔하세요. 불출량보다 많이 반납할 수 없습니다.'},
- PRD:{n:'④',ko:'생산완료',es:'Producción',create:'PD',hint:'투입 원재료 Lot QR을 먼저 스캔해 연결한 뒤 "생산 등록"을 누르면 박스 라벨이 발행됩니다.'},
- INS:{n:'⑤',ko:'검사완료',es:'Inspección',hint:'판정을 고르고 박스(또는 원재료 Lot)를 연속 스캔하세요. 불합격은 보류로 묶입니다.'},
- SHP:{n:'⑥',ko:'출하',es:'Embarque',hint:'고객/출하지시를 입력하고 박스를 연속 스캔. 검사대기·보류 박스는 차단됩니다.'},
- RMA:{n:'⑦',ko:'반품',es:'Devolución',ex:1,hint:'출하된 박스만 반품 가능. 반품 박스는 보류로 들어갑니다.'},
- SCR:{n:'⑧',ko:'폐기',es:'Desecho',ex:1,hint:'수량을 비우면 전량 폐기. 출하된 박스는 반품 처리 후 폐기하세요.'}};
-const RULES={RCV:['Lot 발행, 상태 가용','품번·수량 누락 차단, 중복 ID 차단'],ISS:['창고→현장 이동','보류·폐기 차단, 잔량 초과 차단, FIFO 경고'],RTN:['현장→창고 복귀','불출량 초과 반납 차단'],PRD:['박스 발행, 원재료 Lot 연결, 검사대기','미등록 Lot 차단, 미연결·미불출 경고'],INS:['합격 / 불합격→보류','출하·폐기된 박스 차단'],SHP:['합격 박스 → 출하','검사대기·보류·중복 출하 차단, 고객 필수'],RMA:['출하 박스 → 보류','미출하 박스 차단, 사유 필수'],SCR:['잔량 차감, 0이면 폐기','출하 박스 차단, 사유 필수']};
+ RCV:{n:'①',ko:'원재료 입고',es:'Recibo MP',create:'RM',hint:'입력 후 "입고 등록"을 누르면 Lot 번호와 QR 라벨이 발행됩니다. 입고된 Lot은 IQC 대기 상태입니다.'},
+ IQC:{n:'②',ko:'원재료 검사',es:'Inspección MP (IQC)',hint:'판정을 고르고 원재료 Lot을 연속 스캔하세요. 합격 → 가용(불출 가능), 불합격 → 보류구역.'},
+ ISS:{n:'③',ko:'원재료 불출',es:'Salida MP',hint:'불출 수량을 비우면 창고 잔량 전량 불출. IQC 미완료·보류 Lot은 차단, 먼저 입고된 Lot이 있으면 FIFO 경고.'},
+ RTN:{n:'④',ko:'원재료 반납',es:'Devolución MP',hint:'남은 수량(Resin은 kg)을 입력하고 Lot QR을 스캔하세요. 불출량보다 많이 반납할 수 없습니다.'},
+ PRD:{n:'⑤',ko:'생산완료',es:'Producción',create:'PD',hint:'투입 원재료 Lot QR을 먼저 스캔해 연결한 뒤 "생산 등록"을 누르면 박스 라벨이 발행됩니다.'},
+ INS:{n:'⑥',ko:'제품 검사',es:'Inspección PT',hint:'판정을 고르고 제품 박스를 연속 스캔하세요. 불합격은 보류구역으로 갑니다.'},
+ SHP:{n:'⑦',ko:'출하',es:'Embarque',hint:'고객/출하지시를 입력하고 박스를 연속 스캔. 검사대기·보류 박스는 차단됩니다.'},
+ RMA:{n:'⑧',ko:'반품',es:'Devolución',ex:1,hint:'출하된 박스만 반품 가능. 반품 박스는 보류구역으로 들어갑니다.'},
+ SCR:{n:'⑨',ko:'폐기',es:'Desecho',ex:1,hint:'수량을 비우면 전량 폐기. 출하된 박스는 반품 처리 후 폐기하세요.'}};
+const RULES={RCV:['Lot 발행 · 공급사→원재료창고 · IQC 대기','품번·수량 누락 차단, 중복 ID 차단'],IQC:['합격→가용 / 불합격→보류구역','제품 박스 차단, 불합격 사유 필수'],ISS:['원재료창고→생산현장','IQC 미완료·보류·폐기 차단, 잔량 초과 차단, FIFO 경고'],RTN:['생산현장→원재료창고','불출량 초과 반납 차단'],PRD:['생산현장→제품창고 · 박스 발행 · 원재료 Lot 연결','미등록 Lot 차단, 미연결·미불출 경고'],INS:['합격 / 불합격→보류구역','원재료 Lot·출하·폐기 박스 차단'],SHP:['제품창고→고객','검사대기·보류·중복 출하 차단, 고객 필수'],RMA:['고객→보류구역','미출하 박스 차단, 사유 필수'],SCR:['→폐기 · 잔량 차감','출하 박스 차단, 사유 필수']};
 $('#rules tbody').innerHTML=Object.entries(ST).map(([k,s])=>`<tr><td>${s.n} ${s.ko}</td><td>${RULES[k][0]}</td><td>${RULES[k][1]}</td></tr>`).join('');
 $('#stages').innerHTML=Object.entries(ST).map(([k,s])=>`<button type="button" data-st="${k}" class="${s.ex?'ex':''}" aria-pressed="false"><b>${s.n}</b>${s.ko}<small>${s.es}</small></button>`).join('');
 
@@ -303,8 +343,8 @@ function form(){
     field('f_ref','설비 / 금형 · Máquina / Molde',inp('f_ref','M-07 / MD-12'))+
     `<label>투입 원재료 Lot · Lotes MP usados (아래 스캔창에 스캔)</label><div class="chips" id="links"></div>`+
     `<div class="btns"><button class="b red" type="button" id="go">생산 등록 + 박스 라벨 · Registrar</button></div>`}
-  if(stage==='INS'){if(!['OK','NG'].includes(P.f_res))P.f_res='OK';
-    h=field('f_res','판정 · Resultado',`<div class="seg" id="f_res"><button type="button" data-r="OK" aria-pressed="${P.f_res==='OK'}">합격 · OK</button><button type="button" class="ng" data-r="NG" aria-pressed="${P.f_res==='NG'}">불합격 · NG</button></div>`)+field('f_reason','불합격 사유 · Motivo',inp('f_reason','Sink / Short shot'))}
+  if(stage==='INS'||stage==='IQC'){if(!['OK','NG'].includes(P.f_res))P.f_res='OK';
+    h=field('f_res','판정 · Resultado',`<div class="seg" id="f_res"><button type="button" data-r="OK" aria-pressed="${P.f_res==='OK'}">합격 · OK</button><button type="button" class="ng" data-r="NG" aria-pressed="${P.f_res==='NG'}">불합격 · NG</button></div>`)+field('f_reason','불합격 사유 · Motivo',inp('f_reason',stage==='IQC'?'수분 / 이물 · Humedad':'Sink / Short shot'))}
   if(stage==='SHP')h=field('f_ref','고객 / 출하지시 · Cliente / Orden *',inp('f_ref','GM-PO-1234'));
   if(stage==='RMA')h=field('f_reason','반품 사유 · Motivo *',inp('f_reason','치수불량 / Dimensional'))+field('f_qty','반품 수량 (빈칸=박스 전량)',inp('f_qty','','number','inputmode="numeric"'));
   if(stage==='SCR')h=field('f_reason','폐기 사유 · Motivo *',inp('f_reason','오염 / Contaminado'))+field('f_qty','폐기 수량 (빈칸=전량)',inp('f_qty','전량','number','inputmode="decimal" step="any"'));
@@ -390,7 +430,7 @@ function route(t,src){
   t=String(t||'').trim();if(!t)return;
   if(t.startsWith('SAMMCFG|')){const p=t.split('|');cfg={...cfg,url:p[1]||'',tok:p[2]||''};saveCfg();showCfg();toast('시트 연동 설정 완료 — 설정 탭에서 단말 이름 입력');sound('ok');return}
   const now=Date.now();if(t===lastT&&now-lastAt<(src==='cam'?4000:800))return;lastT=t;lastAt=now;
-  if(!$('#v-sum').hidden)tab('find');
+  if(!$('#v-sum').hidden||!$('#v-mov').hidden)tab('find');
   if(!$('#v-find').hidden){$('#findIn').value=parseCode(t).id;find();return}
   if(!$('#v-lab').hidden){$('#reId').value=parseCode(t).id;return}
   work(parseCode(t));
@@ -407,7 +447,7 @@ async function work(c){
   const qv=P.f_qty;
   if(stage==='ISS'){t.ref=P.f_ref||'';if(qv)t.qty=+qv}
   if(stage==='RTN'){if(!qv){show({ok:false,msg:'반납 수량을 먼저 입력하세요'},id);return}t.qty=+qv;t.ref=P.f_ref||''}
-  if(stage==='INS'){t.result=P.f_res||'OK';t.reason=P.f_reason||''}
+  if(stage==='INS'||stage==='IQC'){t.result=P.f_res||'OK';t.reason=P.f_reason||'';if(stage==='IQC'&&t.result==='NG'&&!t.reason){show({ok:false,msg:'불합격 사유를 먼저 입력하세요'},id);return}}
   if(stage==='SHP'){if(!P.f_ref){show({ok:false,msg:'고객 / 출하지시를 먼저 입력하세요'},id);return}t.ref=P.f_ref}
   if(stage==='RMA'||stage==='SCR'){if(!P.f_reason){show({ok:false,msg:'사유를 먼저 입력하세요'},id);return}t.reason=P.f_reason;if(qv)t.qty=+qv}
   $('#res').className='card';$('#res').innerHTML='<div class="verdict">처리 중… · Procesando</div><div class="big">'+esc(id)+'</div>';
@@ -526,7 +566,7 @@ function renderSum(j){lastSum=j;
   $('#stl').innerHTML=`<p class="stline">원재료 Lot 상태: ${grp('RM')}</p><p class="stline">제품 박스 상태: ${grp('PD')}</p>`;
   $('#holdN').textContent=`(${j.holds.length})`;
   $('#tHold tbody').innerHTML=j.holds.length?j.holds.map(h=>`<tr><td>${idLink(h.id)}</td><td>${esc(h.pn)}</td><td class="n">${nf(h.qty)} ${esc(h.unit)}</td><td>${esc(h.note)}</td><td>${esc(h.last)}</td></tr>`).join(''):'<tr><td colspan="5" class="empty">보류 없음 · Sin retenidos</td></tr>';
-  $('#tRm tbody').innerHTML=j.rm.length?j.rm.map(r=>`<tr><td>${esc(r.pn)}</td><td>${esc(KIND[r.kind]?.[0]||r.kind)}</td><td class="n">${nf(r.wh)} ${esc(r.unit)}</td><td class="n">${nf(r.fl)} ${esc(r.unit)}</td><td class="n">${r.lots}</td><td class="n">${r.hold?`<span class="r-no">${nf(r.hold)}</span>`:''}</td></tr>`).join(''):'<tr><td colspan="6" class="empty">원재료 없음</td></tr>';
+  $('#tRm tbody').innerHTML=j.rm.length?j.rm.map(r=>`<tr><td>${esc(r.pn)}</td><td>${esc(KIND[r.kind]?.[0]||r.kind)}</td><td class="n">${nf(r.wh)} ${esc(r.unit)}</td><td class="n">${r.iqc?`<span class="r-warn">${nf(r.iqc)}</span>`:''}</td><td class="n">${nf(r.fl)} ${esc(r.unit)}</td><td class="n">${r.lots}</td><td class="n">${r.hold?`<span class="r-no">${nf(r.hold)}</span>`:''}</td></tr>`).join(''):'<tr><td colspan="7" class="empty">원재료 없음</td></tr>';
   $('#tPd tbody').innerHTML=j.pd.length?j.pd.map(r=>`<tr><td>${esc(r.pn)}</td><td>${esc(KIND[r.kind]?.[0]||r.kind)}</td><td class="n">${r.wait} / ${nf(r.waitQ)}</td><td class="n"><b>${r.ok} / ${nf(r.okQ)}</b></td><td class="n">${r.hold?`<span class="r-no">${r.hold} / ${nf(r.holdQ)}</span>`:'0'}</td></tr>`).join(''):'<tr><td colspan="5" class="empty">제품 재고 없음</td></tr>';
   $('#tDev tbody').innerHTML=j.byDev.length?j.byDev.map(d=>`<tr><td>${esc(d.dev)}</td><td>${esc(d.who)}</td><td class="n">${d.n}</td><td class="n">${d.no?`<span class="r-no">${d.no}</span>`:0}</td><td class="n">${esc(String(d.last).slice(5,16))}</td></tr>`).join(''):'<tr><td colspan="5" class="empty">기간 내 작업 없음</td></tr>';
   const rec=recAll?j.recent:j.recent.slice(0,15);$('#recMore').hidden=recAll||j.recent.length<=15;
@@ -536,11 +576,52 @@ function renderSum(j){lastSum=j;
 sumSeg();
 $('#recMore').onclick=()=>{recAll=true;if(lastSum)renderSum(lastSum)};
 
+/* ---------------- moves (areas) ---------------- */
+const AR=[['공급사','Proveedor',1],['원재료창고','Almacén MP',0],['생산현장','Piso de producción',0],['제품창고','Almacén PT',0],['고객','Cliente',1]];
+const AR2=[['보류구역','Zona de retenidos',0],['폐기','Desecho',1]];
+let movDays=LS.get('q3_movdays',1),movArea='',movT=0,movAll=false,lastMov=null;
+$('#movArea').innerHTML+= [...AR,...AR2].map(a=>`<option value="${a[0]}">${a[0]} · ${a[1]}</option>`).join('');
+function movSeg(){$$('#movDays button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.d===movDays))}
+$$('#movDays button').forEach(b=>b.onclick=()=>{movDays=+b.dataset.d;LS.set('q3_movdays',movDays);movSeg();loadMov()});
+$('#movArea').onchange=()=>{movArea=$('#movArea').value;loadMov()};
+let pnT=0;$('#movPn').addEventListener('input',()=>{clearTimeout(pnT);pnT=setTimeout(loadMov,500)});
+$('#movRe').onclick=()=>loadMov();
+$('#mvMore').onclick=()=>{movAll=true;if(lastMov)renderMov(lastMov)};
+async function loadMov(){
+  if(!online()){$('#movAt').textContent=offMsg('인터넷 연결이 끊겨 있습니다 · Sin internet');return}
+  $('#movAt').textContent='불러오는 중… · Cargando';
+  try{const j=await api({action:'moves',days:movDays,area:movArea,pn:$('#movPn').value.trim()});renderMov(j)}catch(e){$('#movAt').textContent='불러오기 실패: '+e.message}
+}
+const sumQ=list=>{const o={};(list||[]).forEach(r=>{o[r.unit]=(o[r.unit]||0)+r.qty});return o};
+function renderMov(j){lastMov=j;
+  $('#movAt').textContent=`${j.days===1?'오늘':j.from+' 이후'} 이동 · 재고는 ${j.at} 현재${j.area?' · 구역: '+j.area:''}${j.pn?' · 품번: '+j.pn:''}`;
+  const fl=(a,b)=>j.flows.find(f=>f.from===a&&f.to===b);
+  const card=(a,ext)=>{const st=j.stock[a[0]]||[],q=sumQ(st),lots=st.reduce((m,r)=>m+r.lots,0),sub={};st.forEach(r=>Object.entries(r.sub||{}).forEach(([k,v])=>sub[k]=(sub[k]||0)+v));
+    let body;if(a[2]){const inn=j.flows.filter(f=>f.to===a[0]),out=j.flows.filter(f=>f.from===a[0]);const n=a[0]==='공급사'?out:inn;body=`<div class="aq">${n.reduce((m,f)=>m+f.n,0)}건</div><div class="as">${esc(qtyTxt(n.reduce((o,f)=>{Object.entries(f.qty).forEach(([u,v])=>o[u]=(o[u]||0)+v);return o},{})))} · 기간 내</div>`}
+    else body=`<div class="aq">${esc(qtyTxt(q))}</div><div class="as">${lots}개 Lot·박스${Object.keys(sub).length?' · '+Object.entries(sub).map(([k,v])=>esc(k)+' '+nf(v)).join(' · '):''}</div>`;
+    return `<button type="button" class="area${ext?' ext':''}" data-area="${esc(a[0])}" aria-pressed="${movArea===a[0]}"><div class="an">${esc(a[0])}</div><div class="ae">${esc(a[1])}</div>${body}</button>`};
+  const arrow=(a,b)=>{const f=fl(a,b),k=fl(b,a);return `<div class="arw"><b>→ ${f?f.n:0}건</b><span>${f?esc(qtyTxt(f.qty)):''}</span>${k?`<span class="bk">← ${k.n}건 ${esc(qtyTxt(k.qty))}</span>`:''}</div>`};
+  let h='';AR.forEach((a,i)=>{h+=card(a,a[2]);if(i<AR.length-1)h+=arrow(a[0],AR[i+1][0])});$('#flowMain').innerHTML=h;
+  $('#flowSide').innerHTML=AR2.map(a=>card(a,a[2])).join('');
+  const main=new Set(AR.slice(0,-1).map((a,i)=>a[0]+'>'+AR[i+1][0]).concat(AR.slice(1).map((a,i)=>a[0]+'>'+AR[i][0])));
+  const ex=j.flows.filter(f=>!main.has(f.from+'>'+f.to));
+  $('#flowEx').innerHTML=ex.length?ex.map(f=>`<span>${esc(f.from)} → ${esc(f.to)} · <b>${f.n}건</b> ${esc(qtyTxt(f.qty))}</span>`).join(''):'<span class="n0">보류·폐기·반품 이동 없음 · Sin movimientos de excepción</span>';
+  $$('#v-mov [data-area]').forEach(b=>b.onclick=()=>{movArea=movArea===b.dataset.area?'':b.dataset.area;$('#movArea').value=movArea;loadMov()});
+  const rows=[];Object.entries(j.stock).forEach(([a,l])=>{if(!movArea||movArea===a)l.forEach(r=>rows.push([a,r]))});
+  const order=[...AR,...AR2].map(a=>a[0]);rows.sort((x,y)=>order.indexOf(x[0])-order.indexOf(y[0])||(x[1].pn<y[1].pn?-1:1));
+  $('#stkN').textContent=`(${rows.length})`;
+  $('#tStk tbody').innerHTML=rows.length?rows.map(([a,r])=>`<tr><td>${esc(a)}</td><td>${esc(r.pn)}</td><td>${esc(KIND[r.kind]?.[0]||r.kind)}</td><td class="n">${nf(r.qty)} ${esc(r.unit)}</td><td class="n">${r.lots}</td><td>${Object.entries(r.sub||{}).map(([k,v])=>esc(k)+' '+nf(v)).join(' · ')}</td></tr>`).join(''):'<tr><td colspan="6" class="empty">재고 없음 · Sin inventario</td></tr>';
+  const lst=movAll?j.list:j.list.slice(0,20);$('#mvMore').hidden=movAll||j.list.length<=20;$('#mvN').textContent=`(${j.list.length}${j.list.length>=300?'+':''})`;
+  $('#tMv tbody').innerHTML=lst.length?lst.map(m=>`<tr><td class="n">${esc(String(m.at).slice(5,16))}</td><td>${esc(SN[m.stage]||m.stage)}</td><td>${m.id?idLink(m.id):''}</td><td>${esc(m.pn)}</td><td>${esc(m.from)} → ${esc(m.to)}</td><td class="n">${nf(m.qty)} ${esc(m.unit)}</td><td>${esc(m.dev)}</td></tr>`).join(''):'<tr><td colspan="7" class="empty">기간 내 이동 없음 · Sin movimientos</td></tr>';
+  $$('#tMv [data-find]').forEach(b=>b.onclick=()=>{tab('find');$('#findIn').value=b.dataset.find;find()});
+}
+movSeg();
+
 /* ---------------- misc ---------------- */
 $('#csvCopy').onclick=async()=>{const csv=[['time','stage','id','qty','result','message'],...feed.map(f=>[f.at,SN[f.stage]||f.stage,f.id,f.qty,f.res,f.msg])].map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');try{await navigator.clipboard.writeText(csv);toast('복사됨 — 엑셀에 붙여넣기')}catch{toast('복사 불가')}};
 let armed=0;$('#feedClr').onclick=()=>{if(Date.now()-armed>3000){armed=Date.now();toast('한 번 더 누르면 삭제');return}feed=[];LS.set('q3_feed',feed);renderFeed();toast('삭제됨')};
-const tabs=['work','sum','find','lab','set'];
-function tab(k){tabs.forEach(x=>{$('#t-'+x).setAttribute('aria-selected',x===k);$('#v-'+x).hidden=x!==k});if(k==='work')$('#gun').focus();if(k==='find')$('#findIn').focus();if(k==='lab'&&!manual.length)genManual();clearInterval(sumT);if(k==='sum'){loadSum();sumT=setInterval(()=>{if(!document.hidden)loadSum()},60000)}}
+const tabs=['work','sum','mov','find','lab','set'];
+function tab(k){tabs.forEach(x=>{$('#t-'+x).setAttribute('aria-selected',x===k);$('#v-'+x).hidden=x!==k});if(k==='work')$('#gun').focus();if(k==='find')$('#findIn').focus();if(k==='lab'&&!manual.length)genManual();clearInterval(sumT);clearInterval(movT);if(k==='sum'){loadSum();sumT=setInterval(()=>{if(!document.hidden)loadSum()},60000)}if(k==='mov'){movAll=false;loadMov();movT=setInterval(()=>{if(!document.hidden)loadMov()},60000)}}
 tabs.forEach(x=>$('#t-'+x).onclick=()=>tab(x));
 if('serviceWorker' in navigator&&location.protocol!=='file:'&&window.top===window.self)navigator.serviceWorker.register('sw.js').catch(()=>{});
 
