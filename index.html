@@ -133,7 +133,7 @@ td a,td button.lnk{color:inherit;font:inherit;background:none;border:0;padding:0
 @media(max-width:760px){.work,.two{grid-template-columns:minmax(0,1fr)}.stages button{min-height:54px;padding:7px 8px;font-size:14px}.stages button small{font-size:11px}}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:2px 0;padding-inline-start:6.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6em;margin-inline-start:-6.5em;color:var(--mute)}.stack td:empty{display:none}.tabs button{padding:12px 11px;font-size:14px}}
 @media(prefers-reduced-motion:reduce){#toast{transition:none}}
-@media print{body>*:not(#print){display:none!important}body{background:#fff;margin:0;padding:0}#print{display:block}#print .pg{break-after:page;display:grid;align-content:start;justify-content:center}#print .pg:last-child{break-after:auto}#print img{display:block}}
+@media print{body>*:not(#print){display:none!important}body{background:#fff;margin:0;padding:0}#print{display:block}#print .pg{break-after:page;display:grid;align-content:start;justify-content:center}#print .pg:last-child{break-after:auto}#print img{display:block}#print .pg{overflow:hidden}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js" crossorigin="anonymous"></script>
@@ -256,7 +256,7 @@ td a,td button.lnk{color:inherit;font:inherit;background:none;border:0;padding:0
       <h3 style="margin-top:22px">Lot 재발행 · Reimprimir</h3>
       <div class="scanbar"><input id="reId" placeholder="RM-… / FG-… ID"><button class="b" type="button" id="reBtn">재발행</button></div>
     </form>
-    <div class="stage"><canvas id="label" width="900" height="420"></canvas><div class="labels" id="lsheet"></div></div>
+    <div class="stage"><canvas id="label" width="1250" height="900"></canvas><div class="labels" id="lsheet"></div></div>
   </div>
   <div class="srch">
     <h2>Lot 검색 · 재발행 (모든 단말) · Buscar y reimprimir</h2>
@@ -282,7 +282,7 @@ td a,td button.lnk{color:inherit;font:inherit;background:none;border:0;padding:0
         <div><label for="sWho">작업자 · Operador</label><input id="sWho" placeholder="이름 / Nombre"></div>
       </div>
       <label for="psz">라벨 용지 · Tamaño de etiqueta</label>
-      <select id="psz"><option value="100x50">라벨 100×50mm (4×2″)</option><option value="100x150">라벨 100×150mm (4×6″)</option><option value="a4">A4 · 2열×6행</option><option value="letter">Letter · 2열×5행</option></select>
+      <select id="psz"><option value="125x90">라벨 125×90mm</option><option value="a4">A4 · 1열×3행 (125×90)</option><option value="letter">Letter · 1열×2행 (125×90)</option></select>
       <p class="hint">라벨 프린터: 인쇄 창에서 용지 크기를 같게, 여백 "없음", 배율 100%.</p>
       <h2 style="margin-top:22px">Google Sheets 연동</h2>
       <label for="sUrl">웹 앱 주소 · URL</label><input id="sUrl" placeholder="https://script.google.com/macros/s/…/exec">
@@ -536,27 +536,31 @@ $('#findBtn').onclick=find;$('#findIn').addEventListener('keydown',e=>{if(e.key=
 function labOf(L){const ty=['RES','CMP'].includes(L.kind)?'RM':L.kind;return{ty,sub:KIND[L.kind]?.[0]||'',id:L.id,pn:L.pn,qty:L.init+' '+L.unit,date:L.created||today()}}
 function payload(l){return['SAMM','v1',l.ty,l.id,l.pn||'',l.qty||'',l.date||''].join('|')}
 function fit(g,t,x,y,w,sz,wt){let z=sz;do{g.font=wt+' '+z+'px "Inter Tight",Inter,Arial,sans-serif';z-=2}while(g.measureText(t).width>w&&z>12);g.fillText(t,x,y)}
+// 라벨 125×90mm = 캔버스 1250×900 (10px/mm)
+const LW=1250,LH=900;
 function drawLabel(cv,l){
   const g=cv.getContext('2d'),W=cv.width,H=cv.height;g.fillStyle='#fff';g.fillRect(0,0,W,H);
-  if(typeof qrcode!=='function'){g.fillStyle='#e8251a';g.font='600 28px Arial';g.fillText('QR 라이브러리 로딩 실패',30,60);return}
+  if(typeof qrcode!=='function'){g.fillStyle='#e8251a';g.font='600 40px Arial';g.fillText('QR 라이브러리 로딩 실패',40,80);return}
+  const ty=LT[l.ty]||[l.ty,''];
+  g.fillStyle='#e8251a';g.fillRect(30,30,W-60,96);
+  g.fillStyle='#fff';fit(g,ty[0]+(l.sub&&l.ty==='RM'?' · '+l.sub:'')+' · '+ty[1],56,95,W-112,48,700);
   qrcode.stringToBytes=qrcode.stringToBytesFuncs['UTF-8'];const qq=qrcode(0,'M');qq.addData(payload(l));qq.make();
-  const n=qq.getModuleCount(),box=H-40,s=Math.floor(box/(n+4)),off=20+Math.floor((box-s*n)/2);
-  g.fillStyle='#000';for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(qq.isDark(r,c))g.fillRect(off+c*s,off+r*s,s,s);
-  const x=H+10,ty=LT[l.ty]||[l.ty,''];g.fillStyle='#e8251a';g.fillRect(x,24,W-x-24,52);
-  g.fillStyle='#fff';fit(g,ty[0]+(l.sub&&l.ty==='RM'?' · '+l.sub:'')+' · '+ty[1],x+14,60,W-x-52,28,700);
-  g.fillStyle='#000';fit(g,l.id,x,140,W-x-24,44,700);
-  const rows=l.ty==='LOC'?[['구역','Zona '+l.id.split('-')[0]]]:l.ty==='PLT'?[['일자 Fecha',l.date]]:[['품번 P/N',l.pn],['수량 Cant.',l.qty],['일자 Fecha',l.date]];
-  rows.forEach(([a,b],i)=>{g.fillStyle='#5b656d';g.font='500 26px Inter,Arial,sans-serif';g.fillText(a,x,200+i*52);g.fillStyle='#000';fit(g,String(b),x+170,200+i*52,W-x-194,26,500)});
-  g.fillStyle='#5b656d';g.font='500 18px Inter,Arial,sans-serif';g.fillText('SAMM Apodaca',x,H-24);
+  const n=qq.getModuleCount(),box=H-156-40,s=Math.floor(box/(n+6)),qx=30+Math.floor((box-s*n)/2),qy=156+Math.floor((box-s*n)/2);
+  g.fillStyle='#000';for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(qq.isDark(r,c))g.fillRect(qx+c*s,qy+r*s,s,s);
+  const x=30+box+30,tw=W-x-40;
+  g.fillStyle='#000';fit(g,l.id,x,236,tw,66,700);
+  const rows=l.ty==='LOC'?[['구역 Zona',l.id.split('-')[0]]]:l.ty==='PLT'?[['일자 Fecha',l.date]]:[['품번 P/N',l.pn],['수량 Cant.',l.qty],['일자 Fecha',l.date]];
+  rows.forEach(([a,b],i)=>{const y=330+i*150;g.fillStyle='#5b656d';g.font='500 32px Inter,Arial,sans-serif';g.fillText(a,x,y);g.fillStyle='#000';fit(g,String(b||'—'),x,y+62,tw,52,700);g.fillStyle='#d9dde0';g.fillRect(x,y+92,tw,2)});
+  g.fillStyle='#5b656d';g.font='500 28px Inter,Arial,sans-serif';g.fillText('SAMM Apodaca',x,H-44);
 }
-const canvasOf=l=>{const c=document.createElement('canvas');c.width=900;c.height=420;drawLabel(c,l);return c};
-const PS={'100x50':{page:'100mm 50mm',margin:'0',w:96,per:1,cols:1,pad:'2.6mm 2mm'},'100x150':{page:'100mm 150mm',margin:'0',w:96,per:3,cols:1,pad:'3mm 2mm',gap:'4mm'},'a4':{page:'A4',margin:'8mm',w:93,per:12,cols:2,gap:'3mm'},'letter':{page:'letter',margin:'8mm',w:93,per:10,cols:2,gap:'4mm'}};
-$('#psz').value=LS.get('sammqr_psz','100x50');$('#psz').onchange=()=>LS.set('sammqr_psz',$('#psz').value);
+const canvasOf=l=>{const c=document.createElement('canvas');c.width=LW;c.height=LH;drawLabel(c,l);return c};
+const PS={'125x90':{page:'125mm 90mm',margin:'0',w:125,per:1,cols:1},'a4':{page:'A4',margin:'8mm',w:125,per:3,cols:1,gap:'4mm',cut:1},'letter':{page:'letter',margin:'10mm',w:125,per:2,cols:1,gap:'6mm',cut:1}};
+$('#psz').value=PS[LS.get('sammqr_psz','125x90')]?LS.get('sammqr_psz','125x90'):'125x90';$('#psz').onchange=()=>LS.set('sammqr_psz',$('#psz').value);
 async function printLabels(labs){
-  const P2=PS[$('#psz').value]||PS['100x50'],h=(P2.w*420/900).toFixed(1);
+  const P2=PS[$('#psz').value]||PS['125x90'],h=(P2.w*LH/LW).toFixed(1);
   $('#pageSize').textContent=`@page{size:${P2.page};margin:${P2.margin}}`;
   const imgs=labs.map(l=>canvasOf(l).toDataURL('image/png'));let html='';
-  for(let i=0;i<imgs.length;i+=P2.per)html+=`<div class="pg" style="grid-template-columns:repeat(${P2.cols},${P2.w}mm);gap:${P2.gap||0};padding:${P2.pad||0}">`+imgs.slice(i,i+P2.per).map(u=>`<img src="${u}" style="width:${P2.w}mm;height:${h}mm" alt="">`).join('')+'</div>';
+  for(let i=0;i<imgs.length;i+=P2.per)html+=`<div class="pg" style="grid-template-columns:repeat(${P2.cols},${P2.w}mm);gap:${P2.gap||0};padding:${P2.pad||0}">`+imgs.slice(i,i+P2.per).map(u=>`<img src="${u}" style="width:${P2.w}mm;height:${h}mm;box-sizing:border-box${P2.cut?';outline:0.2mm dashed #aaa':''}" alt="">`).join('')+'</div>';
   const pr=$('#print');pr.innerHTML=html;await Promise.all([...pr.querySelectorAll('img')].map(i=>i.decode().catch(()=>{})));window.print();
 }
 function newLabelsUI(labs){
