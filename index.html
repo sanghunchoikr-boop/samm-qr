@@ -447,7 +447,7 @@ function sound(k){if(ac){if(k==='ok')tone(1200,.09);else if(k==='warn'){tone(900
 function show(r,id){
   const k=r.ok===null?'warn':!r.ok?'no':r.warn?'warn':'ok';
   const L=r.lot,s=ST[stage];
-  const v={ok:'처리 완료 · OK',warn:r.ok===null?'대기 · Pendiente':'경고 · Advertencia',no:'차단 · BLOQUEADO'}[k];
+  const v={ok:'처리 완료 · OK',warn:r.ok===null?'대기 · Pendiente':r.dup?'중복 스캔 · Duplicado':'경고 · Advertencia',no:'차단 · BLOQUEADO'}[k];
   $('#res').className='card '+k;
   $('#res').innerHTML=`<div class="verdict">${v} — ${esc(s.ko)}</div><div class="big">${esc(L?L.id:id||'')}</div><div class="msg">${esc(r.msg||'')}</div>${r.warn?`<div class="msg" style="color:var(--warn)">${esc(r.warn)}</div>`:''}${r.fifo&&r.fifo.length&&!r.ok?`<div class="msg" style="margin-top:8px">먼저 쓸 것 · Use primero:</div><ol class="fifo">${r.fifo.map(f=>`<li><b>${esc(f.id)}</b> · ${esc(f.created)} · ${nf(f.qty)} ${esc(f.unit)}</li>`).join('')}</ol>`:''}`+
    (L?`<dl><dt>상태</dt><dd><span class="badge ${esc(L.st)}">${esc(L.st)}</span></dd><dt>품번</dt><dd>${esc(L.pn)} · ${esc(KIND[L.kind]?.[0]||L.kind)}</dd>${L.name?`<dt>품명</dt><dd>${esc(L.name)}</dd>`:''}<dt>창고 / 현장</dt><dd>${esc(L.wh)} / ${esc(L.fl)} ${esc(L.unit)}</dd>${L.link?`<dt>원재료 Lot</dt><dd>${esc(L.link)}</dd>`:''}</dl>`:'');
@@ -473,6 +473,7 @@ function route(t,src){
   if(!$('#v-lab').hidden){$('#reId').value=parseCode(t).id;$('#srQ').value=parseCode(t).id;srGo();return}
   work(parseCode(t));
 }
+const recentScan={};
 async function work(c){
   const id=c.id;
   if(stage==='PRD'){ // 생산: 스캔 = 투입 원재료 연결
@@ -481,15 +482,18 @@ async function work(c){
     links.push(id);drawLinks();sound('ok');toast('투입 Lot 추가: '+id);return}
   if(stage==='RCV'){show({ok:false,msg:'입고는 위 입력란 작성 후 "입고 등록"을 누르세요'},id);return}
   if(c.type==='LOC'||c.type==='PLT'){show({ok:false,msg:'위치/팔레트 QR은 이 단계에서 처리하지 않습니다'},id);return}
+  const qv=P.f_qty,dk=stage+'|'+id+'|'+(['ISS','RTN','SCR','RMA'].includes(stage)?(qv||''):''),now=Date.now();
+  if(recentScan[dk]&&now-recentScan[dk]<30000){show({ok:true,dup:true,msg:'중복 스캔 · Duplicado',warn:'30초 안에 같은 ID를 이 단계에서 다시 찍었습니다 — 처리하지 않음 (재고 변화 없음)'},id);return}
+  if(!cfg.dev)toast('설정 탭에서 단말 이름을 먼저 정해 주세요 (기록에 단말이 비어 남음)');
   const t={stage,id};
-  const qv=P.f_qty;
   if(stage==='ISS'){t.ref=P.f_ref||'';if(qv)t.qty=+qv;if(P.f_fifo)t.fifoReason=P.f_fifo}
   if(stage==='RTN'){if(!qv){show({ok:false,msg:'반납 수량을 먼저 입력하세요'},id);return}t.qty=+qv;t.ref=P.f_ref||''}
   if(stage==='INS'||stage==='IQC'){t.result=P.f_res||'OK';t.reason=P.f_reason||'';if(stage==='IQC'&&t.result==='NG'&&!t.reason){show({ok:false,msg:'불합격 사유를 먼저 입력하세요'},id);return}}
   if(stage==='SHP'){if(!P.f_ref){show({ok:false,msg:'고객 / 출하지시를 먼저 입력하세요'},id);return}t.ref=P.f_ref;if(P.f_fifo)t.fifoReason=P.f_fifo}
   if(stage==='RMA'||stage==='SCR'){if(!P.f_reason){show({ok:false,msg:'사유를 먼저 입력하세요'},id);return}t.reason=P.f_reason;if(qv)t.qty=+qv}
   $('#res').className='card';$('#res').innerHTML='<div class="verdict">처리 중… · Procesando</div><div class="big">'+esc(id)+'</div>';
-  const r=await sendNow(t);show(r,id);tally(r,t.qty??r.lot?.init);
+  recentScan[dk]=now;
+  const r=await sendNow(t);show(r,id);if(!r.dup)tally(r,t.qty??r.lot?.init);if(r.ok===false)delete recentScan[dk];
   if(stage==='RTN'&&r.ok){P.f_qty='';LS.set('q3_params',P);$('#f_qty').value=''}
   if(t.fifoReason&&r.ok){P.f_fifo='';LS.set('q3_params',P);if($('#f_fifo'))$('#f_fifo').value=''}
 }
