@@ -263,7 +263,7 @@ td a,td button.lnk{color:inherit;font:inherit;background:none;border:0;padding:0
     <h2>Lot 검색 · 재발행 (모든 단말) · Buscar y reimprimir</h2>
     <p class="hint" style="margin-top:0">다른 사람·다른 단말이 만든 라벨도 찾아서 다시 뽑을 수 있습니다. 행을 누르면 위에 미리보기가 나옵니다.</p>
     <div class="srbar">
-      <input id="srQ" placeholder="ID 또는 품번 · ID o no. de parte" autocomplete="off" enterkeyhint="search">
+      <input id="srQ" placeholder="ID · 품번 · 품명 · ID, parte o descripción" autocomplete="off" enterkeyhint="search">
       <select id="srKind" aria-label="구분"><option value="">전체 · Todos</option><option value="RM">원재료 · MP</option><option value="FG">완제품 · PT</option><option value="SF">반제품 · Semi</option></select>
       <select id="srDays" aria-label="기간"><option value="7">최근 7일</option><option value="30">최근 30일</option><option value="0">전체 기간</option></select>
       <button class="b" type="button" id="srGo">검색 · Buscar</button>
@@ -352,6 +352,7 @@ $('#rules tbody').innerHTML=Object.entries(ST).map(([k,s])=>`<tr><td>${s.n} ${s.
 $('#stages').innerHTML=Object.entries(ST).map(([k,s])=>`<button type="button" data-st="${k}" class="${s.ex?'ex':''}" aria-pressed="false"><b>${s.n}</b>${s.ko}<small>${s.es}</small></button>`).join('');
 
 let stage=LS.get('q3_stage','RCV'), P=LS.get('q3_params',{}), links=[], sess={};
+const pnN=(pn,nm)=>esc(pn)+(nm?`<br><small style="color:var(--mute)">${esc(nm)}</small>`:'');
 const field=(id,lab,html)=>`<label for="${id}">${lab}</label>${html}`;
 const fifoBox=g=>field('f_fifo','FIFO 예외 사유 · Excepción FIFO <span style="font-weight:500">(선입선출을 못 지킬 때만 · solo si no se puede)</span>',inp('f_fifo','예: 먼저 Lot이 하단 적재 · ej. lote viejo abajo'))+`<details class="sync" id="fifoBox"><summary>선입선출 순서 보기 · Orden FIFO</summary><div class="scanbar"><input id="fifoPn" placeholder="품번 (비우면 품번별 1~3순위)" autocomplete="off"><button class="b" type="button" id="fifoGo" data-g="${g}">보기</button></div><div class="scroll"><table class="stack" id="tFifo"><thead><tr><th>순서</th><th>ID</th><th>품번</th><th>잔량</th><th>${g==='RM'?'입고일':'생산일'}</th></tr></thead><tbody><tr><td colspan="5" class="empty">품번을 넣고 [보기]</td></tr></tbody></table></div></details>`;
 const inp=(id,ph='',type='text',extra='')=>`<input id="${id}" type="${type}" placeholder="${esc(ph)}" ${extra} value="${esc(P[id]??'')}">`;
@@ -360,13 +361,13 @@ function form(){
   const s=ST[stage];$('#stTitle').textContent=`${s.n} ${s.ko} · ${s.es}`;$('#stHint').textContent=s.hint;
   let h='';
   if(stage==='RCV'){if(!['RES','CMP'].includes(P.f_kind))P.f_kind='RES';
-    h=field('f_kind','원재료 구분 · Tipo',kindSeg(['RES','CMP']))+field('f_pn','품번 / 재질 · No. de parte',inp('f_pn','PP-HJ500'))+
+    h=field('f_kind','원재료 구분 · Tipo',kindSeg(['RES','CMP']))+`<div class="row"><div>${field('f_pn','품번 · No. de parte *',inp('f_pn','PP-HJ500'))}</div><div>${field('f_name','품명 · Descripción',inp('f_name','예: PP 수지 검정 · Resina PP negra'))}</div></div>`+
     `<div class="row"><div>${field('f_qty','Lot당 수량 · Cantidad por lote',inp('f_qty','25','number','inputmode="decimal" min="0" step="any"'))}</div><div>${field('f_cnt','Lot(포대) 수 · Núm. de lotes',inp('f_cnt','1','number','inputmode="numeric" min="1" max="100"'))}</div></div>`+
     field('f_ref','공급사 Lot / 입고서 · Lote proveedor',inp('f_ref','선택'))+`<div class="btns"><button class="b red" type="button" id="go">입고 등록 + 라벨 · Registrar</button></div>`}
   if(stage==='ISS')h=`<div class="row"><div>${field('f_ref','설비 / 작업지시 · Máquina / OT',inp('f_ref','M-07'))}</div><div>${field('f_qty','불출 수량 (빈칸=전량)',inp('f_qty','전량','number','inputmode="decimal" step="any"'))}</div></div>`+fifoBox('RM');
   if(stage==='RTN')h=field('f_qty','반납 수량 · Cantidad devuelta *',inp('f_qty','kg / pcs','number','inputmode="decimal" step="any"'))+field('f_ref','설비 · Máquina',inp('f_ref','선택'));
   if(stage==='PRD'){if(!['FG','SF'].includes(P.f_kind))P.f_kind='FG';
-    h=field('f_kind','제품 구분 · Tipo',kindSeg(['FG','SF']))+field('f_pn','품번 · No. de parte',inp('f_pn','CASE-01'))+
+    h=field('f_kind','제품 구분 · Tipo',kindSeg(['FG','SF']))+`<div class="row"><div>${field('f_ppn','품번 · No. de parte *',inp('f_ppn','CASE-01'))}</div><div>${field('f_pname','품명 · Descripción',inp('f_pname','예: 프론트 케이스 LH · Carcasa frontal'))}</div></div>`+
     `<div class="row"><div>${field('f_qty','박스당 수량 · Pzs por caja',inp('f_qty','200','number','inputmode="numeric" min="1"'))}</div><div>${field('f_cnt','박스 수 · Núm. de cajas',inp('f_cnt','1','number','inputmode="numeric" min="1" max="100"'))}</div></div>`+
     field('f_ref','설비 / 금형 · Máquina / Molde',inp('f_ref','M-07 / MD-12'))+
     `<label>투입 원재료 Lot · Lotes MP usados (아래 스캔창에 스캔)</label><div class="chips" id="links"></div>`+
@@ -389,7 +390,7 @@ async function fifoShow(){
   if(!online()){tb.innerHTML=`<tr><td colspan="5" class="empty">${esc(offMsg('인터넷 연결이 끊겨 있습니다'))}</td></tr>`;return}
   tb.innerHTML='<tr><td colspan="5" class="empty">불러오는 중…</td></tr>';
   try{const j=await api({action:'fifo',grp:g,pn:$('#fifoPn').value.trim()});
-    tb.innerHTML=j.list.length?j.list.map(r=>`<tr><td class="n"><b>${r.n}</b></td><td>${esc(r.id)}</td><td>${esc(r.pn)}</td><td class="n">${nf(r.qty)} ${esc(r.unit)}</td><td class="n">${esc(r.created)}</td></tr>`).join(''):'<tr><td colspan="5" class="empty">대상 없음 · Sin lotes</td></tr>'}
+    tb.innerHTML=j.list.length?j.list.map(r=>`<tr><td class="n"><b>${r.n}</b></td><td>${esc(r.id)}</td><td>${pnN(r.pn,r.name)}</td><td class="n">${nf(r.qty)} ${esc(r.unit)}</td><td class="n">${esc(r.created)}</td></tr>`).join(''):'<tr><td colspan="5" class="empty">대상 없음 · Sin lotes</td></tr>'}
   catch(e){tb.innerHTML=`<tr><td colspan="5" class="empty">조회 실패: ${esc(e.message)}</td></tr>`}
 }
 function setStage(k){stage=k;lastT='';LS.set('q3_stage',k);links=[];$('#newLabels').innerHTML='';$('#res').className='card';$('#res').innerHTML='<div class="empty">QR을 스캔하세요 · Escanee</div>';$$('#stages button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.st===k));form();$('#gun').focus()}
@@ -449,7 +450,7 @@ function show(r,id){
   const v={ok:'처리 완료 · OK',warn:r.ok===null?'대기 · Pendiente':'경고 · Advertencia',no:'차단 · BLOQUEADO'}[k];
   $('#res').className='card '+k;
   $('#res').innerHTML=`<div class="verdict">${v} — ${esc(s.ko)}</div><div class="big">${esc(L?L.id:id||'')}</div><div class="msg">${esc(r.msg||'')}</div>${r.warn?`<div class="msg" style="color:var(--warn)">${esc(r.warn)}</div>`:''}${r.fifo&&r.fifo.length&&!r.ok?`<div class="msg" style="margin-top:8px">먼저 쓸 것 · Use primero:</div><ol class="fifo">${r.fifo.map(f=>`<li><b>${esc(f.id)}</b> · ${esc(f.created)} · ${nf(f.qty)} ${esc(f.unit)}</li>`).join('')}</ol>`:''}`+
-   (L?`<dl><dt>상태</dt><dd><span class="badge ${esc(L.st)}">${esc(L.st)}</span></dd><dt>품번</dt><dd>${esc(L.pn)} · ${esc(KIND[L.kind]?.[0]||L.kind)}</dd><dt>창고 / 현장</dt><dd>${esc(L.wh)} / ${esc(L.fl)} ${esc(L.unit)}</dd>${L.link?`<dt>원재료 Lot</dt><dd>${esc(L.link)}</dd>`:''}</dl>`:'');
+   (L?`<dl><dt>상태</dt><dd><span class="badge ${esc(L.st)}">${esc(L.st)}</span></dd><dt>품번</dt><dd>${esc(L.pn)} · ${esc(KIND[L.kind]?.[0]||L.kind)}</dd>${L.name?`<dt>품명</dt><dd>${esc(L.name)}</dd>`:''}<dt>창고 / 현장</dt><dd>${esc(L.wh)} / ${esc(L.fl)} ${esc(L.unit)}</dd>${L.link?`<dt>원재료 Lot</dt><dd>${esc(L.link)}</dd>`:''}</dl>`:'');
   sound(k);
 }
 const SN=Object.fromEntries(Object.entries(ST).map(([k,s])=>[k,s.ko]));
@@ -496,8 +497,9 @@ async function create(){
   const S=stage,btn=$('#go');
   if(!online()){show({ok:false,msg:offMsg('인터넷 연결이 끊겨 있습니다. Lot 번호 발행은 온라인에서만 가능합니다 · Sin internet')});return}
   const n=Math.max(1,Math.min(100,parseInt(P.f_cnt||'1')||1)),qty=+P.f_qty;
-  if(!P.f_pn||!(qty>0)){show({ok:false,msg:'품번과 수량을 입력하세요'});return}
-  const rows=Array.from({length:n},()=>({uid:uidGen(),at:nowStr(),who:cfg.who||'',stage:S,kind:P.f_kind,pn:P.f_pn,qty,ref:P.f_ref||'',links:S==='PRD'?[...links]:undefined}));
+  const pn=(S==='PRD'?P.f_ppn:P.f_pn)||'',nm=(S==='PRD'?P.f_pname:P.f_name)||'';
+  if(!pn||!(qty>0)){show({ok:false,msg:'품번과 수량을 입력하세요'});return}
+  const rows=Array.from({length:n},()=>({uid:uidGen(),at:nowStr(),who:cfg.who||'',stage:S,kind:P.f_kind,pn,name:nm,qty,ref:P.f_ref||'',links:S==='PRD'?[...links]:undefined}));
   btn.disabled=true;btn.textContent='발행 중…';
   try{const j=await api({action:'tx',rows});
     const ok=j.res.filter(r=>r.ok),bad=j.res.filter(r=>!r.ok);
@@ -534,7 +536,7 @@ async function find(){
   $('#findCard').innerHTML='<div class="card"><div class="verdict">조회 중…</div></div>';
   try{const j=await api({action:'lookup',id});const L=j.lot;
     if(!L){$('#findCard').innerHTML=`<div class="card no"><div class="verdict">미등록</div><div class="big">${esc(id)}</div><div class="msg">등록되지 않은 ID입니다</div></div>`}
-    else $('#findCard').innerHTML=`<div class="card"><div class="verdict">${esc(KIND[L.kind]?.[0]||L.kind)}</div><div class="big">${esc(L.id)}</div><dl><dt>상태</dt><dd><span class="badge ${esc(L.st)}">${esc(L.st)}</span></dd><dt>품번</dt><dd>${esc(L.pn)}</dd><dt>최초 수량</dt><dd>${esc(L.init)} ${esc(L.unit)}</dd><dt>창고 / 현장</dt><dd>${esc(L.wh)} / ${esc(L.fl)} ${esc(L.unit)}</dd>${L.link?`<dt>원재료 Lot</dt><dd>${esc(L.link)}</dd>`:''}${L.note?`<dt>비고</dt><dd>${esc(L.note)}</dd>`:''}</dl><div class="btns"><button class="b alt" type="button" id="rePrint">라벨 재발행</button></div></div>`;
+    else $('#findCard').innerHTML=`<div class="card"><div class="verdict">${esc(KIND[L.kind]?.[0]||L.kind)}</div><div class="big">${esc(L.id)}</div><dl><dt>상태</dt><dd><span class="badge ${esc(L.st)}">${esc(L.st)}</span></dd><dt>품번</dt><dd>${esc(L.pn)}</dd>${L.name?`<dt>품명</dt><dd>${esc(L.name)}</dd>`:''}<dt>최초 수량</dt><dd>${esc(L.init)} ${esc(L.unit)}</dd><dt>창고 / 현장</dt><dd>${esc(L.wh)} / ${esc(L.fl)} ${esc(L.unit)}</dd>${L.link?`<dt>원재료 Lot</dt><dd>${esc(L.link)}</dd>`:''}${L.note?`<dt>비고</dt><dd>${esc(L.note)}</dd>`:''}</dl><div class="btns"><button class="b alt" type="button" id="rePrint">라벨 재발행</button></div></div>`;
     if(L)$('#rePrint').onclick=()=>printLabels([labOf(L)]);
     $('#hist tbody').innerHTML=j.hist.length?j.hist.map(h=>`<tr><td class="n">${esc(String(h.at).slice(5,16))}</td><td>${esc(h.stage)}</td><td>${esc(h.id)}</td><td class="n">${esc(h.qty)} ${esc(h.unit)}</td><td>${esc(h.ref)}</td><td><span class="${h.res==='OK'?'r-ok':h.res==='경고'?'r-warn':'r-no'}">${esc(h.res)}</span> ${esc(h.msg)}</td></tr>`).join(''):'<tr><td colspan="6" class="empty">이력 없음</td></tr>';
     $('#kids').innerHTML=j.children.length?`<h3 style="margin-top:16px">이 원재료가 투입된 박스 (${j.children.length})</h3><div class="chips">${j.children.map(c=>`<span class="chip" style="padding-right:12px">${esc(c.id)} · ${esc(c.pn)} · ${esc(c.st)}</span>`).join('')}</div>`:'';
@@ -543,13 +545,13 @@ async function find(){
 $('#findBtn').onclick=find;$('#findIn').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();route(e.target.value,'gun')}});
 
 /* ---------------- labels ---------------- */
-function labOf(L){const ty=['RES','CMP'].includes(L.kind)?'RM':L.kind;return{ty,sub:KIND[L.kind]?.[0]||'',id:L.id,pn:L.pn,qty:L.init+' '+L.unit,date:L.created||today()}}
+function labOf(L){const ty=['RES','CMP'].includes(L.kind)?'RM':L.kind;return{ty,sub:KIND[L.kind]?.[0]||'',id:L.id,pn:L.pn,name:L.name||'',qty:L.init+' '+L.unit,date:L.created||today()}}
 function payload(l){return['SAMM','v1',l.ty,l.id,l.pn||'',l.qty||'',l.date||''].join('|')}
 function fit(g,t,x,y,w,sz,wt){let z=sz;do{g.font=wt+' '+z+'px "Inter Tight",Inter,Arial,sans-serif';z-=2}while(g.measureText(t).width>w&&z>12);g.fillText(t,x,y)}
 // 라벨 크기: 설정값(mm) × 10px/mm 캔버스. 가로형은 QR 왼쪽, 세로·정사각형은 QR 위쪽
 const LSZ_MIN=30,LSZ_MAX=200;
 function lsize(){const v=LS.get('sammqr_lsz',null);const ok=x=>x>=LSZ_MIN&&x<=LSZ_MAX;return v&&ok(+v.w)&&ok(+v.h)?{w:+v.w,h:+v.h}:{w:125,h:90}}
-function lrows(l){return l.ty==='LOC'?[['구역 Zona',l.id.split('-')[0]]]:l.ty==='PLT'?[['일자 Fecha',l.date]]:[['품번 P/N',l.pn],['수량 Cant.',l.qty],['일자 Fecha',l.date]]}
+function lrows(l){return l.ty==='LOC'?[['구역 Zona',l.id.split('-')[0]]]:l.ty==='PLT'?[['일자 Fecha',l.date]]:[['품번 P/N',l.pn]].concat(l.name?[['품명 Desc.',l.name]]:[],[['수량 Cant.',l.qty],['일자 Fecha',l.date]])}
 function drawLabel(cv,l){
   const g=cv.getContext('2d'),W=cv.width,H=cv.height;g.fillStyle='#fff';g.fillRect(0,0,W,H);
   if(typeof qrcode!=='function'){g.fillStyle='#e8251a';g.font='600 40px Arial';g.fillText('QR 라이브러리 로딩 실패',40,80);return}
@@ -563,7 +565,7 @@ function drawLabel(cv,l){
     const box=Math.min(H-top-40*k,W*.52);qr(m,top+Math.max(0,(H-top-40*k-box)/2),box);
     const x=m+box+m,tw=W-x-40*k;
     g.fillStyle='#000';fit(g,l.id,x,236*k,tw,66*k,700);
-    rows.forEach(([a,b],i)=>{const y=(330+i*150)*k;g.fillStyle='#5b656d';g.font=`500 ${32*k}px Inter,Arial,sans-serif`;g.fillText(a,x,y);g.fillStyle='#000';fit(g,String(b||'—'),x,y+62*k,tw,52*k,700);g.fillStyle='#d9dde0';g.fillRect(x,y+92*k,tw,Math.max(1,2*k))});
+    const sp=rows.length>3?128:150,y1=rows.length>3?318:330,vs=rows.length>3?.88:1;rows.forEach(([a,b],i)=>{const y=(y1+i*sp)*k;g.fillStyle='#5b656d';g.font=`500 ${32*vs*k}px Inter,Arial,sans-serif`;g.fillText(a,x,y);g.fillStyle='#000';fit(g,String(b||'—'),x,y+58*vs*k,tw,52*vs*k,700);g.fillStyle='#d9dde0';g.fillRect(x,y+84*vs*k,tw,Math.max(1,2*k))});
     g.fillStyle='#5b656d';g.font=`500 ${28*k}px Inter,Arial,sans-serif`;g.fillText('SAMM Apodaca',x,H-44*k);
   }else{
     const foot=44*k,box=Math.min(W-2*m,(H-top-foot)*.58);qr((W-box)/2,top,box);
@@ -635,9 +637,9 @@ function renderSum(j){lastSum=j;
   const grp=g=>Object.entries(j.st).filter(([k])=>k.startsWith(g+'|')).map(([k,v])=>`${esc(k.split('|')[1])} <b>${v}</b>`).join(' · ')||'없음';
   $('#stl').innerHTML=`<p class="stline">원재료 Lot 상태: ${grp('RM')}</p><p class="stline">제품 박스 상태: ${grp('PD')}</p>`;
   $('#holdN').textContent=`(${j.holds.length})`;
-  $('#tHold tbody').innerHTML=j.holds.length?j.holds.map(h=>`<tr><td>${idLink(h.id)}</td><td>${esc(h.pn)}</td><td class="n">${nf(h.qty)} ${esc(h.unit)}</td><td>${esc(h.note)}</td><td>${esc(h.last)}</td></tr>`).join(''):'<tr><td colspan="5" class="empty">보류 없음 · Sin retenidos</td></tr>';
-  $('#tRm tbody').innerHTML=j.rm.length?j.rm.map(r=>`<tr><td>${esc(r.pn)}</td><td>${esc(KIND[r.kind]?.[0]||r.kind)}</td><td class="n">${nf(r.wh)} ${esc(r.unit)}</td><td class="n">${r.iqc?`<span class="r-warn">${nf(r.iqc)}</span>`:''}</td><td class="n">${nf(r.fl)} ${esc(r.unit)}</td><td class="n">${r.lots}</td><td class="n">${r.hold?`<span class="r-no">${nf(r.hold)}</span>`:''}</td></tr>`).join(''):'<tr><td colspan="7" class="empty">원재료 없음</td></tr>';
-  $('#tPd tbody').innerHTML=j.pd.length?j.pd.map(r=>`<tr><td>${esc(r.pn)}</td><td>${esc(KIND[r.kind]?.[0]||r.kind)}</td><td class="n">${r.wait} / ${nf(r.waitQ)}</td><td class="n"><b>${r.ok} / ${nf(r.okQ)}</b></td><td class="n">${r.hold?`<span class="r-no">${r.hold} / ${nf(r.holdQ)}</span>`:'0'}</td></tr>`).join(''):'<tr><td colspan="5" class="empty">제품 재고 없음</td></tr>';
+  $('#tHold tbody').innerHTML=j.holds.length?j.holds.map(h=>`<tr><td>${idLink(h.id)}</td><td>${pnN(h.pn,h.name)}</td><td class="n">${nf(h.qty)} ${esc(h.unit)}</td><td>${esc(h.note)}</td><td>${esc(h.last)}</td></tr>`).join(''):'<tr><td colspan="5" class="empty">보류 없음 · Sin retenidos</td></tr>';
+  $('#tRm tbody').innerHTML=j.rm.length?j.rm.map(r=>`<tr><td>${pnN(r.pn,r.name)}</td><td>${esc(KIND[r.kind]?.[0]||r.kind)}</td><td class="n">${nf(r.wh)} ${esc(r.unit)}</td><td class="n">${r.iqc?`<span class="r-warn">${nf(r.iqc)}</span>`:''}</td><td class="n">${nf(r.fl)} ${esc(r.unit)}</td><td class="n">${r.lots}</td><td class="n">${r.hold?`<span class="r-no">${nf(r.hold)}</span>`:''}</td></tr>`).join(''):'<tr><td colspan="7" class="empty">원재료 없음</td></tr>';
+  $('#tPd tbody').innerHTML=j.pd.length?j.pd.map(r=>`<tr><td>${pnN(r.pn,r.name)}</td><td>${esc(KIND[r.kind]?.[0]||r.kind)}</td><td class="n">${r.wait} / ${nf(r.waitQ)}</td><td class="n"><b>${r.ok} / ${nf(r.okQ)}</b></td><td class="n">${r.hold?`<span class="r-no">${r.hold} / ${nf(r.holdQ)}</span>`:'0'}</td></tr>`).join(''):'<tr><td colspan="5" class="empty">제품 재고 없음</td></tr>';
   $('#tDev tbody').innerHTML=j.byDev.length?j.byDev.map(d=>`<tr><td>${esc(d.dev)}</td><td>${esc(d.who)}</td><td class="n">${d.n}</td><td class="n">${d.no?`<span class="r-no">${d.no}</span>`:0}</td><td class="n">${esc(String(d.last).slice(5,16))}</td></tr>`).join(''):'<tr><td colspan="5" class="empty">기간 내 작업 없음</td></tr>';
   const rec=recAll?j.recent:j.recent.slice(0,15);$('#recMore').hidden=recAll||j.recent.length<=15;
   $('#tRec tbody').innerHTML=rec.length?rec.map(h=>`<tr><td class="n">${esc(String(h.at).slice(5,16))}</td><td>${esc(h.dev)}</td><td>${esc(SN[h.stage]||h.stage)}</td><td>${h.id?idLink(h.id):''}</td><td>${esc(h.pn)}</td><td class="n">${esc(h.qty)} ${esc(h.unit)}</td><td><span class="${h.res==='OK'?'r-ok':h.res==='경고'?'r-warn':'r-no'}">${esc(h.res)}</span> ${esc(h.msg)}</td></tr>`).join(''):'<tr><td colspan="7" class="empty">기간 내 작업 없음</td></tr>';
@@ -696,7 +698,7 @@ async function srGo(){
   tb.innerHTML='<tr><td colspan="7" class="empty">검색 중… · Buscando</td></tr>';
   try{const j=await api({action:'search',q:$('#srQ').value.trim(),kind:$('#srKind').value,days:+$('#srDays').value});srList=j.list;srSel=new Set();srBtn();
     $('#srN').textContent=`${j.total}건${j.total>=200?' (최근 200건까지 표시)':''}`;
-    tb.innerHTML=srList.length?srList.map((L,i)=>`<tr data-i="${i}"><td><input type="checkbox" data-i="${i}" aria-label="선택"></td><td><b>${esc(L.id)}</b></td><td>${esc(L.pn)}</td><td class="n">${nf(L.init)} ${esc(L.unit)}</td><td><span class="badge ${esc(L.st)}">${esc(L.st)}</span></td><td class="n">${esc(L.createdAt)}</td><td>${esc(L.dev)}${L.who?' · '+esc(L.who):''}</td></tr>`).join(''):'<tr><td colspan="7" class="empty">결과 없음 · Sin resultados</td></tr>';
+    tb.innerHTML=srList.length?srList.map((L,i)=>`<tr data-i="${i}"><td><input type="checkbox" data-i="${i}" aria-label="선택"></td><td><b>${esc(L.id)}</b></td><td>${pnN(L.pn,L.name)}</td><td class="n">${nf(L.init)} ${esc(L.unit)}</td><td><span class="badge ${esc(L.st)}">${esc(L.st)}</span></td><td class="n">${esc(L.createdAt)}</td><td>${esc(L.dev)}${L.who?' · '+esc(L.who):''}</td></tr>`).join(''):'<tr><td colspan="7" class="empty">결과 없음 · Sin resultados</td></tr>';
     $$('#tSr input[type=checkbox]').forEach(c=>c.onchange=()=>{const i=+c.dataset.i;c.checked?srSel.add(i):srSel.delete(i);c.closest('tr').classList.toggle('on',c.checked);srBtn()});
     $$('#tSr tbody tr[data-i]').forEach(tr=>tr.addEventListener('click',e=>{if(e.target.type==='checkbox')return;const l=labOf(srList[+tr.dataset.i]);drawLabel($('#label'),l);manual=[l];$('#lsheet').innerHTML='';$('#label').scrollIntoView({block:'center',behavior:'smooth'})}));
   }catch(e){tb.innerHTML=`<tr><td colspan="7" class="empty">검색 실패: ${esc(e.message)}</td></tr>`}
