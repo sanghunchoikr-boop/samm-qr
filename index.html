@@ -81,7 +81,7 @@ td.n{text-align:right;white-space:nowrap}
 .scroll{overflow-x:auto}
 .labels{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px;margin-top:10px}
 .labels canvas{width:100%;background:#fff;border-radius:4px;box-shadow:0 1px 4px rgba(0,0,0,.2)}
-#label{width:100%;max-width:600px;background:#fff;border-radius:4px;box-shadow:0 2px 0 rgba(0,0,0,.08),0 12px 30px -12px rgba(0,0,0,.35)}
+#label{width:auto;height:auto;max-width:min(600px,100%);max-height:70vh;background:#fff;border-radius:4px;box-shadow:0 2px 0 rgba(0,0,0,.08),0 12px 30px -12px rgba(0,0,0,.35)}
 .stage{background:var(--bg);border-radius:10px;padding:16px;display:flex;flex-direction:column;gap:10px;align-items:center}
 .two{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:24px}
 #cam{position:fixed;left:0;right:0;bottom:0;z-index:20;background:#0b0d0f;padding:10px 10px calc(10px + env(safe-area-inset-bottom));display:none}
@@ -129,6 +129,7 @@ td a,td button.lnk{color:inherit;font:inherit;background:none;border:0;padding:0
 .srbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.srbar input{flex:1 1 200px;width:auto}.srbar select{width:auto}
 #tSr input[type=checkbox]{width:22px;height:22px;min-height:0}
 #tSr tr.on{background:var(--okbg)}
+.lszbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.lszbar select{width:auto;flex:1 1 180px}.lszc{display:flex;gap:6px;align-items:center;white-space:nowrap}.lszc input{width:84px}
 #print{display:none}
 @media(max-width:760px){.work,.two{grid-template-columns:minmax(0,1fr)}.stages button{min-height:54px;padding:7px 8px;font-size:14px}.stages button small{font-size:11px}}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:2px 0;padding-inline-start:6.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6em;margin-inline-start:-6.5em;color:var(--mute)}.stack td:empty{display:none}.tabs button{padding:12px 11px;font-size:14px}}
@@ -281,8 +282,12 @@ td a,td button.lnk{color:inherit;font:inherit;background:none;border:0;padding:0
         <div><label for="sDev">단말 이름 · Equipo</label><input id="sDev" placeholder="입고-01"></div>
         <div><label for="sWho">작업자 · Operador</label><input id="sWho" placeholder="이름 / Nombre"></div>
       </div>
-      <label for="psz">라벨 용지 · Tamaño de etiqueta</label>
-      <select id="psz"><option value="125x90">라벨 125×90mm</option><option value="a4">A4 · 1열×3행 (125×90)</option><option value="letter">Letter · 1열×2행 (125×90)</option></select>
+      <label for="lsz">라벨 크기 · Tamaño de etiqueta (mm)</label>
+      <div class="lszbar"><select id="lsz" aria-label="라벨 크기 선택"><option value="125x90">125 × 90 (기본)</option><option value="100x50">100 × 50</option><option value="100x75">100 × 75</option><option value="100x100">100 × 100</option><option value="100x150">100 × 150</option><option value="75x50">75 × 50</option><option value="60x40">60 × 40</option><option value="custom">직접 입력 · Personalizado</option></select>
+      <span class="lszc"><input id="lw" type="number" min="30" max="200" step="1" inputmode="numeric" aria-label="가로 mm"> × <input id="lh" type="number" min="30" max="200" step="1" inputmode="numeric" aria-label="세로 mm"> mm</span></div>
+      <label for="psz">인쇄 용지 · Papel</label>
+      <select id="psz"><option value="roll">라벨 용지 (1장 = 라벨 1개)</option><option value="a4">A4 (자동 배치)</option><option value="letter">Letter (자동 배치)</option></select>
+      <p class="hint" id="pszInfo" style="font-weight:600"></p>
       <p class="hint">라벨 프린터: 인쇄 창에서 용지 크기를 같게, 여백 "없음", 배율 100%.</p>
       <h2 style="margin-top:22px">Google Sheets 연동</h2>
       <label for="sUrl">웹 앱 주소 · URL</label><input id="sUrl" placeholder="https://script.google.com/macros/s/…/exec">
@@ -330,14 +335,14 @@ const LT={RM:['원재료 Lot','Materia prima'],FG:['완제품 박스','Producto 
 const ST={
  RCV:{n:'①',ko:'원재료 입고',es:'Recibo MP',create:'RM',hint:'입력 후 "입고 등록"을 누르면 Lot 번호와 QR 라벨이 발행됩니다. 입고된 Lot은 IQC 대기 상태입니다.'},
  IQC:{n:'②',ko:'원재료 검사',es:'Inspección MP (IQC)',hint:'판정을 고르고 원재료 Lot을 연속 스캔하세요. 합격 → 가용(불출 가능), 불합격 → 보류구역.'},
- ISS:{n:'③',ko:'원재료 불출',es:'Salida MP',hint:'불출 수량을 비우면 창고 잔량 전량 불출. IQC 미완료·보류 Lot은 차단, 먼저 입고된 Lot이 있으면 FIFO 경고.'},
+ ISS:{n:'③',ko:'원재료 불출',es:'Salida MP',hint:'불출 수량을 비우면 창고 잔량 전량 불출. IQC 미완료·보류 Lot은 차단, 먼저 입고된 Lot이 있으면 FIFO 차단 (예외 사유 입력 시 통과).'},
  RTN:{n:'④',ko:'원재료 반납',es:'Devolución MP',hint:'남은 수량(Resin은 kg)을 입력하고 Lot QR을 스캔하세요. 불출량보다 많이 반납할 수 없습니다.'},
  PRD:{n:'⑤',ko:'생산완료',es:'Producción',create:'PD',hint:'투입 원재료 Lot QR을 먼저 스캔해 연결한 뒤 "생산 등록"을 누르면 박스 라벨이 발행됩니다.'},
  INS:{n:'⑥',ko:'제품 검사',es:'Inspección PT',hint:'판정을 고르고 제품 박스를 연속 스캔하세요. 불합격은 보류구역으로 갑니다.'},
- SHP:{n:'⑦',ko:'출하',es:'Embarque',hint:'고객/출하지시를 입력하고 박스를 연속 스캔. 검사대기·보류 박스는 차단됩니다.'},
+ SHP:{n:'⑦',ko:'출하',es:'Embarque',hint:'고객/출하지시를 입력하고 박스를 연속 스캔. 검사대기·보류 박스와 FIFO 위반(먼저 생산된 합격 박스가 남음)은 차단됩니다.'},
  RMA:{n:'⑧',ko:'반품',es:'Devolución',ex:1,hint:'출하된 박스만 반품 가능. 반품 박스는 보류구역으로 들어갑니다.'},
  SCR:{n:'⑨',ko:'폐기',es:'Desecho',ex:1,hint:'수량을 비우면 전량 폐기. 출하된 박스는 반품 처리 후 폐기하세요.'}};
-const RULES={RCV:['Lot 발행 · 공급사→원재료창고 · IQC 대기','품번·수량 누락 차단, 중복 ID 차단'],IQC:['합격→가용 / 불합격→보류구역','제품 박스 차단, 불합격 사유 필수'],ISS:['원재료창고→생산현장','IQC 미완료·보류·폐기 차단, 잔량 초과 차단, FIFO 경고'],RTN:['생산현장→원재료창고','불출량 초과 반납 차단'],PRD:['생산현장→제품창고 · 박스 발행 · 원재료 Lot 연결','미등록 Lot 차단, 미연결·미불출 경고'],INS:['합격 / 불합격→보류구역','원재료 Lot·출하·폐기 박스 차단'],SHP:['제품창고→고객','검사대기·보류·중복 출하 차단, 고객 필수'],RMA:['고객→보류구역','미출하 박스 차단, 사유 필수'],SCR:['→폐기 · 잔량 차감','출하 박스 차단, 사유 필수']};
+const RULES={RCV:['Lot 발행 · 공급사→원재료창고 · IQC 대기','품번·수량 누락 차단, 중복 ID 차단'],IQC:['합격→가용 / 불합격→보류구역','제품 박스 차단, 불합격 사유 필수'],ISS:['원재료창고→생산현장','IQC 미완료·보류·폐기 차단, 잔량 초과 차단, FIFO 위반 차단(예외 사유 시 통과)'],RTN:['생산현장→원재료창고','불출량 초과 반납 차단'],PRD:['생산현장→제품창고 · 박스 발행 · 원재료 Lot 연결','미등록 Lot 차단, 미연결·미불출 경고'],INS:['합격 / 불합격→보류구역','원재료 Lot·출하·폐기 박스 차단'],SHP:['제품창고→고객','검사대기·보류·중복 출하·FIFO 위반 차단, 고객 필수'],RMA:['고객→보류구역','미출하 박스 차단, 사유 필수'],SCR:['→폐기 · 잔량 차감','출하 박스 차단, 사유 필수']};
 $('#rules tbody').innerHTML=Object.entries(ST).map(([k,s])=>`<tr><td>${s.n} ${s.ko}</td><td>${RULES[k][0]}</td><td>${RULES[k][1]}</td></tr>`).join('');
 $('#stages').innerHTML=Object.entries(ST).map(([k,s])=>`<button type="button" data-st="${k}" class="${s.ex?'ex':''}" aria-pressed="false"><b>${s.n}</b>${s.ko}<small>${s.es}</small></button>`).join('');
 
@@ -536,31 +541,59 @@ $('#findBtn').onclick=find;$('#findIn').addEventListener('keydown',e=>{if(e.key=
 function labOf(L){const ty=['RES','CMP'].includes(L.kind)?'RM':L.kind;return{ty,sub:KIND[L.kind]?.[0]||'',id:L.id,pn:L.pn,qty:L.init+' '+L.unit,date:L.created||today()}}
 function payload(l){return['SAMM','v1',l.ty,l.id,l.pn||'',l.qty||'',l.date||''].join('|')}
 function fit(g,t,x,y,w,sz,wt){let z=sz;do{g.font=wt+' '+z+'px "Inter Tight",Inter,Arial,sans-serif';z-=2}while(g.measureText(t).width>w&&z>12);g.fillText(t,x,y)}
-// 라벨 125×90mm = 캔버스 1250×900 (10px/mm)
-const LW=1250,LH=900;
+// 라벨 크기: 설정값(mm) × 10px/mm 캔버스. 가로형은 QR 왼쪽, 세로·정사각형은 QR 위쪽
+const LSZ_MIN=30,LSZ_MAX=200;
+function lsize(){const v=LS.get('sammqr_lsz',null);const ok=x=>x>=LSZ_MIN&&x<=LSZ_MAX;return v&&ok(+v.w)&&ok(+v.h)?{w:+v.w,h:+v.h}:{w:125,h:90}}
+function lrows(l){return l.ty==='LOC'?[['구역 Zona',l.id.split('-')[0]]]:l.ty==='PLT'?[['일자 Fecha',l.date]]:[['품번 P/N',l.pn],['수량 Cant.',l.qty],['일자 Fecha',l.date]]}
 function drawLabel(cv,l){
   const g=cv.getContext('2d'),W=cv.width,H=cv.height;g.fillStyle='#fff';g.fillRect(0,0,W,H);
   if(typeof qrcode!=='function'){g.fillStyle='#e8251a';g.font='600 40px Arial';g.fillText('QR 라이브러리 로딩 실패',40,80);return}
-  const ty=LT[l.ty]||[l.ty,''];
-  g.fillStyle='#e8251a';g.fillRect(30,30,W-60,96);
-  g.fillStyle='#fff';fit(g,ty[0]+(l.sub&&l.ty==='RM'?' · '+l.sub:'')+' · '+ty[1],56,95,W-112,48,700);
+  const side=W/H>=1.15,k=side?H/900:W/900,m=30*k,bh=96*k,ty=LT[l.ty]||[l.ty,''];
+  g.fillStyle='#e8251a';g.fillRect(m,m,W-2*m,bh);
+  g.fillStyle='#fff';fit(g,ty[0]+(l.sub&&l.ty==='RM'?' · '+l.sub:'')+' · '+ty[1],m+26*k,m+bh*.68,W-2*m-52*k,48*k,700);
   qrcode.stringToBytes=qrcode.stringToBytesFuncs['UTF-8'];const qq=qrcode(0,'M');qq.addData(payload(l));qq.make();
-  const n=qq.getModuleCount(),box=H-156-40,s=Math.floor(box/(n+6)),qx=30+Math.floor((box-s*n)/2),qy=156+Math.floor((box-s*n)/2);
-  g.fillStyle='#000';for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(qq.isDark(r,c))g.fillRect(qx+c*s,qy+r*s,s,s);
-  const x=30+box+30,tw=W-x-40;
-  g.fillStyle='#000';fit(g,l.id,x,236,tw,66,700);
-  const rows=l.ty==='LOC'?[['구역 Zona',l.id.split('-')[0]]]:l.ty==='PLT'?[['일자 Fecha',l.date]]:[['품번 P/N',l.pn],['수량 Cant.',l.qty],['일자 Fecha',l.date]];
-  rows.forEach(([a,b],i)=>{const y=330+i*150;g.fillStyle='#5b656d';g.font='500 32px Inter,Arial,sans-serif';g.fillText(a,x,y);g.fillStyle='#000';fit(g,String(b||'—'),x,y+62,tw,52,700);g.fillStyle='#d9dde0';g.fillRect(x,y+92,tw,2)});
-  g.fillStyle='#5b656d';g.font='500 28px Inter,Arial,sans-serif';g.fillText('SAMM Apodaca',x,H-44);
+  const n=qq.getModuleCount(),top=m+bh+30*k,rows=lrows(l);
+  const qr=(x0,y0,box)=>{const s=Math.max(1,Math.floor(box/(n+6))),o=Math.floor((box-s*n)/2);g.fillStyle='#000';for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(qq.isDark(r,c))g.fillRect(x0+o+c*s,y0+o+r*s,s,s)};
+  if(side){
+    const box=Math.min(H-top-40*k,W*.52);qr(m,top+Math.max(0,(H-top-40*k-box)/2),box);
+    const x=m+box+m,tw=W-x-40*k;
+    g.fillStyle='#000';fit(g,l.id,x,236*k,tw,66*k,700);
+    rows.forEach(([a,b],i)=>{const y=(330+i*150)*k;g.fillStyle='#5b656d';g.font=`500 ${32*k}px Inter,Arial,sans-serif`;g.fillText(a,x,y);g.fillStyle='#000';fit(g,String(b||'—'),x,y+62*k,tw,52*k,700);g.fillStyle='#d9dde0';g.fillRect(x,y+92*k,tw,Math.max(1,2*k))});
+    g.fillStyle='#5b656d';g.font=`500 ${28*k}px Inter,Arial,sans-serif`;g.fillText('SAMM Apodaca',x,H-44*k);
+  }else{
+    const foot=44*k,box=Math.min(W-2*m,(H-top-foot)*.58);qr((W-box)/2,top,box);
+    const y0=top+box+20*k,lh=Math.min(90*k,(H-foot-y0)/(rows.length+1)),f=Math.min(50*k,lh*.62);
+    g.fillStyle='#000';fit(g,l.id,m,y0+lh*.8,W-2*m,Math.min(66*k,lh*.85),700);
+    rows.forEach(([a,b],i)=>{const y=y0+lh*(i+1.8);g.fillStyle='#5b656d';fit(g,a,m,y,W*.3,f*.7,500);g.fillStyle='#000';fit(g,String(b||'—'),m+W*.32,y,W*.68-2*m,f,700)});
+    g.fillStyle='#5b656d';g.font=`500 ${24*k}px Inter,Arial,sans-serif`;g.fillText('SAMM Apodaca',m,H-18*k);
+  }
 }
-const canvasOf=l=>{const c=document.createElement('canvas');c.width=LW;c.height=LH;drawLabel(c,l);return c};
-const PS={'125x90':{page:'125mm 90mm',margin:'0',w:125,per:1,cols:1},'a4':{page:'A4',margin:'8mm',w:125,per:3,cols:1,gap:'4mm',cut:1},'letter':{page:'letter',margin:'10mm',w:125,per:2,cols:1,gap:'6mm',cut:1}};
-$('#psz').value=PS[LS.get('sammqr_psz','125x90')]?LS.get('sammqr_psz','125x90'):'125x90';$('#psz').onchange=()=>LS.set('sammqr_psz',$('#psz').value);
+const canvasOf=l=>{const z=lsize(),c=document.createElement('canvas');c.width=z.w*10;c.height=z.h*10;drawLabel(c,l);return c};
+const rotC=c=>{const o=document.createElement('canvas');o.width=c.height;o.height=c.width;const g=o.getContext('2d');g.translate(o.width,0);g.rotate(Math.PI/2);g.drawImage(c,0,0);return o};
+const PAPER={a4:['A4',210,297],letter:['letter',215.9,279.4]};
+function plan(p){
+  const {w,h}=lsize();if(!PAPER[p])return{page:`${w}mm ${h}mm`,margin:'0',rot:false,cols:1,rows:1,per:1,w,h};
+  const [nm,pw,ph]=PAPER[p],mg=8,gp=4,fn=(a,b)=>Math.max(0,Math.floor((a-2*mg+gp)/(b+gp)));
+  const a={c:fn(pw,w),r:fn(ph,h)},b={c:fn(pw,h),r:fn(ph,w)},rot=b.c*b.r>a.c*a.r,q=rot?b:a;
+  return{page:nm,margin:mg+'mm',rot,cols:q.c,rows:q.r,per:q.c*q.r,w:rot?h:w,h:rot?w:h,gap:gp+'mm',cut:1};
+}
+function pszInfo(){const z=lsize(),p=$('#psz').value,P2=plan(p);
+  $('#pszInfo').textContent=p==='roll'?`라벨 ${z.w}×${z.h}mm를 1장씩 인쇄 — 프린터 용지도 ${z.w}×${z.h}mm로 맞추세요`:P2.per?`${PAPER[p][0]==='A4'?'A4':'Letter'} 한 장에 ${P2.per}개 (${P2.cols}열×${P2.rows}행${P2.rot?', 90° 회전':''}) · ${z.w}×${z.h}mm`:`라벨(${z.w}×${z.h}mm)이 용지보다 커서 이 용지로는 인쇄할 수 없습니다`}
+function lszUI(){const z=lsize(),k=z.w+'x'+z.h;$('#lsz').value=[...$('#lsz').options].some(o=>o.value===k)?k:'custom';$('#lw').value=z.w;$('#lh').value=z.h;pszInfo()}
+function setLsize(w,h){w=Math.round(+w);h=Math.round(+h);if(!(w>=LSZ_MIN&&w<=LSZ_MAX&&h>=LSZ_MIN&&h<=LSZ_MAX)){toast(`라벨 크기는 ${LSZ_MIN}~${LSZ_MAX}mm`);lszUI();return}
+  LS.set('sammqr_lsz',{w,h});lszUI();const c=$('#label');c.width=w*10;c.height=h*10;
+  if(manual.length){drawLabel(c,manual[0]);const sh=$('#lsheet');if(sh.children.length){sh.innerHTML='';manual.slice(0,24).forEach(l=>sh.appendChild(canvasOf(l)))}}}
+$('#lsz').onchange=()=>{const v=$('#lsz').value;if(v==='custom'){$('#lw').focus();return}const [w,h]=v.split('x');setLsize(w,h)};
+['#lw','#lh'].forEach(q=>$(q).onchange=()=>setLsize($('#lw').value,$('#lh').value));
+{const v=LS.get('sammqr_psz','roll');$('#psz').value=PAPER[v]?v:'roll'}
+$('#psz').onchange=()=>{LS.set('sammqr_psz',$('#psz').value);pszInfo()};
+{const z=lsize();$('#label').width=z.w*10;$('#label').height=z.h*10}
+lszUI();
 async function printLabels(labs){
-  const P2=PS[$('#psz').value]||PS['125x90'],h=(P2.w*LH/LW).toFixed(1);
+  const P2=plan($('#psz').value);if(!P2.per){toast('라벨이 용지보다 큽니다 — 설정에서 용지/크기 확인');return}
   $('#pageSize').textContent=`@page{size:${P2.page};margin:${P2.margin}}`;
-  const imgs=labs.map(l=>canvasOf(l).toDataURL('image/png'));let html='';
-  for(let i=0;i<imgs.length;i+=P2.per)html+=`<div class="pg" style="grid-template-columns:repeat(${P2.cols},${P2.w}mm);gap:${P2.gap||0};padding:${P2.pad||0}">`+imgs.slice(i,i+P2.per).map(u=>`<img src="${u}" style="width:${P2.w}mm;height:${h}mm;box-sizing:border-box${P2.cut?';outline:0.2mm dashed #aaa':''}" alt="">`).join('')+'</div>';
+  const imgs=labs.map(l=>{const c=canvasOf(l);return(P2.rot?rotC(c):c).toDataURL('image/png')});let html='';
+  for(let i=0;i<imgs.length;i+=P2.per)html+=`<div class="pg" style="grid-template-columns:repeat(${P2.cols},${P2.w}mm);gap:${P2.gap||0}">`+imgs.slice(i,i+P2.per).map(u=>`<img src="${u}" style="width:${P2.w}mm;height:${P2.h}mm;box-sizing:border-box${P2.cut?';outline:0.2mm dashed #aaa':''}" alt="">`).join('')+'</div>';
   const pr=$('#print');pr.innerHTML=html;await Promise.all([...pr.querySelectorAll('img')].map(i=>i.decode().catch(()=>{})));window.print();
 }
 function newLabelsUI(labs){
