@@ -268,7 +268,7 @@ td a,td button.lnk{color:inherit;font:inherit;background:none;border:0;padding:0
       <select id="srDays" aria-label="기간"><option value="7">최근 7일</option><option value="30">최근 30일</option><option value="0">전체 기간</option></select>
       <button class="b" type="button" id="srGo">검색 · Buscar</button>
     </div>
-    <div class="btns"><button class="b alt" type="button" id="srAll">전체 선택</button><button class="b red" type="button" id="srPrint" disabled>선택 라벨 인쇄 · Imprimir (0)</button><span class="hint" id="srN" style="align-self:center;margin:0"></span></div>
+    <div class="btns"><button class="b alt" type="button" id="srAll">전체 선택</button><button class="b red" type="button" id="srPrint" disabled>선택 라벨 인쇄 · Imprimir (0)</button><button class="b" type="button" id="srDel" hidden disabled style="background:#7a1010;border-color:#7a1010">선택 Lot 삭제 (관리자)</button><span class="hint" id="srN" style="align-self:center;margin:0"></span></div>
     <div class="scroll"><table class="stack" id="tSr"><thead><tr><th>선택</th><th>ID</th><th>품번</th><th>수량</th><th>상태</th><th>생성일</th><th>생성 단말 · 작업자</th></tr></thead><tbody><tr><td colspan="7" class="empty">검색어를 넣고 [검색] (비우면 최근 목록)</td></tr></tbody></table></div>
   </div>
 </section>
@@ -305,6 +305,11 @@ td a,td button.lnk{color:inherit;font:inherit;background:none;border:0;padding:0
       <h2>기록 관리</h2>
       <div class="btns" style="margin-top:0"><button class="b alt" id="csvCopy" type="button">작업 기록 CSV 복사</button><button class="b alt" id="feedClr" type="button">이 단말 기록 지우기</button></div>
       <p class="hint">시트(공용 기록)는 지워지지 않습니다. 이 단말에 보이는 목록만 지웁니다.</p>
+      <h3 style="margin-top:20px">관리자 모드 (테스트 데이터 삭제)</h3>
+      <div id="admOff"><div class="scanbar"><input id="admPw" type="password" placeholder="관리자 비밀번호" autocomplete="off"><button class="b" type="button" id="admOn">켜기</button></div>
+      <p class="hint">비밀번호를 넣은 이 단말에서만 라벨 탭 → Lot 검색 목록에 [선택 Lot 삭제] 버튼이 나타납니다.</p></div>
+      <div id="admBox" hidden><p class="hint" style="color:#7a1010;font-weight:700;margin-top:0">● 관리자 모드 켜짐 — 이 단말에서만 삭제 가능</p><div class="btns" style="margin-top:0"><button class="b alt" type="button" id="admOffBtn">관리자 모드 끄기</button></div>
+      <p class="hint">삭제하면 Lot과 그 거래기록이 시트에서 빠지고 <b>삭제기록</b> 탭에 보관됩니다. 같은 번호는 다시 발급되지 않습니다.</p></div>
       <h3 style="margin-top:20px">단계별 규칙 · Reglas</h3>
       <div class="scroll"><table class="stack" id="rules"><thead><tr><th>단계</th><th>처리</th><th>차단 · 경고</th></tr></thead><tbody></tbody></table></div>
     </div>
@@ -684,7 +689,7 @@ movSeg();
 
 /* ---------------- lot search & reprint ---------------- */
 let srList=[],srSel=new Set();
-function srBtn(){$('#srPrint').disabled=!srSel.size;$('#srPrint').textContent=`선택 라벨 인쇄 · Imprimir (${srSel.size})`}
+function srBtn(){$('#srPrint').disabled=!srSel.size;if($('#srDel')){$('#srDel').disabled=!srSel.size;$('#srDel').textContent=`선택 Lot 삭제 (${srSel.size})`}$('#srPrint').textContent=`선택 라벨 인쇄 · Imprimir (${srSel.size})`}
 async function srGo(){
   const tb=$('#tSr tbody');
   if(!online()){tb.innerHTML=`<tr><td colspan="7" class="empty">${esc(offMsg('인터넷 연결이 끊겨 있습니다'))}</td></tr>`;return}
@@ -698,6 +703,20 @@ async function srGo(){
 }
 $('#srGo').onclick=srGo;$('#srQ').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();srGo()}});
 $('#srAll').onclick=()=>{const all=srSel.size<srList.length;srSel=new Set(all?srList.map((_,i)=>i):[]);$$('#tSr input[type=checkbox]').forEach(c=>{c.checked=all;c.closest('tr').classList.toggle('on',all)});srBtn()};
+async function apiRaw(body){const r=await fetch(cfg.url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({token:cfg.tok,device:cfg.dev||'',who:cfg.who||'',...body})});return r.json()}
+const admPw=()=>LS.get('sammqr_admin','');
+function admUI(){const on=!!admPw();$('#admOff').hidden=on;$('#admBox').hidden=!on;$('#srDel').hidden=!on;srBtn()}
+$('#admOn').onclick=async()=>{const pw=$('#admPw').value.trim();if(!pw)return;if(!online()){toast(offMsg('인터넷 연결이 끊겨 있습니다'));return}
+  try{const j=await apiRaw({action:'admin',pw});if(j.ok){LS.set('sammqr_admin',pw);$('#admPw').value='';admUI();toast('관리자 모드 켜짐 (이 단말만)')}else toast('비밀번호가 틀립니다')}catch(e){toast('확인 실패: '+e.message)}};
+$('#admOffBtn').onclick=()=>{LS.set('sammqr_admin','');admUI();toast('관리자 모드 꺼짐')};
+$('#srDel').onclick=async()=>{
+  const ids=[...srSel].map(i=>srList[i].id);if(!ids.length)return;
+  const reason=prompt(`선택한 ${ids.length}건을 삭제합니다.\n${ids.slice(0,5).join(', ')}${ids.length>5?' …':''}\n\n삭제 사유를 입력하세요 (예: 테스트 데이터)`,'테스트 데이터');
+  if(reason==null||!reason.trim())return;
+  let j=await apiRaw({action:'del',pw:admPw(),ids,reason:reason.trim()}).catch(e=>({ok:false,msg:e.message}));
+  if(!j.ok&&j.needCascade){if(!confirm(j.msg+'\n\n이 박스들도 함께 삭제할까요?'))return;j=await apiRaw({action:'del',pw:admPw(),ids,reason:reason.trim(),cascade:true}).catch(e=>({ok:false,msg:e.message}))}
+  if(j.err==='pw'){LS.set('sammqr_admin','');admUI()}
+  toast(j.ok?j.msg:'삭제 실패: '+(j.msg||j.err||'오류'));if(j.ok)srGo()};
 $('#srPrint').onclick=()=>{const labs=[...srSel].sort((a,b)=>a-b).map(i=>labOf(srList[i]));if(labs.length)printLabels(labs)};
 
 /* ---------------- misc ---------------- */
@@ -709,6 +728,7 @@ tabs.forEach(x=>$('#t-'+x).onclick=()=>tab(x));
 if('serviceWorker' in navigator&&location.protocol!=='file:'&&window.top===window.self)navigator.serviceWorker.register('sw.js').catch(()=>{});
 
 showCfg();setStage(stage);renderFeed();setTimeout(flush,1500);
+admUI();
 if(!cfg.url)setTimeout(()=>toast('처음 사용: 설정 QR을 스캔하거나 설정 탭에서 연동하세요'),800);
 }
 </script>
