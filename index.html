@@ -272,6 +272,7 @@ td a,td button.lnk{color:inherit;font:inherit;background:none;border:0;padding:0
     </div>
     <div class="btns"><button class="b alt" type="button" id="srAll">전체 선택 · Todos</button><button class="b red" type="button" id="srPrint" disabled>선택 라벨 인쇄 · Imprimir (0)</button><button class="b" type="button" id="srDel" hidden disabled style="background:#7a1010;border-color:#7a1010">선택 Lot 삭제 · Borrar (0)</button><span class="hint" id="srN" style="align-self:center;margin:0"></span></div>
     <div class="scroll"><table class="stack" id="tSr"><thead><tr><th>선택 <i class="es">Sel.</i></th><th>ID</th><th>품번 <i class="es">No. parte</i></th><th>수량 <i class="es">Cant.</i></th><th>상태 <i class="es">Estado</i></th><th>생성일 <i class="es">Creado</i></th><th>생성 단말 · 작업자 <i class="es">Creado por</i></th></tr></thead><tbody><tr><td colspan="7" class="empty">검색어를 넣고 [검색] (비우면 최근 목록) · Escriba y presione [Buscar]</td></tr></tbody></table></div>
+    <div class="btns"><button class="b alt" type="button" id="srMore" hidden>더 보기 · Ver más</button></div>
   </div>
 </section>
 
@@ -778,18 +779,23 @@ movSeg();
 /* ---------------- lot search & reprint ---------------- */
 let srList=[],srSel=new Set();
 function srBtn(){$('#srPrint').disabled=!srSel.size;if($('#srDel')){$('#srDel').disabled=!srSel.size;$('#srDel').textContent=`선택 Lot 삭제 · Borrar (${srSel.size})`}$('#srPrint').textContent=`선택 라벨 인쇄 · Imprimir (${srSel.size})`}
-async function srGo(){
-  const tb=$('#tSr tbody');
+let srTotal=0;
+async function srGo(more){
+  more=more===true;const tb=$('#tSr tbody');
   if(!online()){tb.innerHTML=`<tr><td colspan="7" class="empty">${esc(offMsg('인터넷 연결이 끊겨 있습니다 · Sin internet'))}</td></tr>`;return}
-  tb.innerHTML='<tr><td colspan="7" class="empty">검색 중… · Buscando</td></tr>';
-  try{const j=await api({action:'search',q:$('#srQ').value.trim(),kind:$('#srKind').value,days:+$('#srDays').value});srList=j.list;srSel=new Set();srBtn();
-    $('#srN').textContent=`${j.total}건 · resultados${j.total>=200?' (최근 200건 · últimos 200)':''}`;
+  if(more){$('#srMore').disabled=true;$('#srMore').textContent='불러오는 중… · Cargando'}else{tb.innerHTML='<tr><td colspan="7" class="empty">검색 중… · Buscando</td></tr>';$('#srMore').hidden=true}
+  try{const j=await api({action:'search',q:$('#srQ').value.trim(),kind:$('#srKind').value,days:+$('#srDays').value,offset:more?srList.length:0});
+    if(more)srList=srList.concat(j.list);else{srList=j.list;srSel=new Set()}srTotal=j.total;srBtn();
+    $('#srN').textContent=`${srTotal}건 · resultados${srList.length<srTotal?` · ${srList.length}건 표시 · mostrando ${srList.length}`:''}`;
     tb.innerHTML=srList.length?srList.map((L,i)=>`<tr data-i="${i}"><td><input type="checkbox" data-i="${i}" aria-label="선택"></td><td><b>${esc(L.id)}</b></td><td>${pnN(L.pn,L.name)}</td><td class="n">${nf(L.init)} ${esc(L.unit)}</td><td><span class="badge ${esc(L.st)}">${esc(stB(L.st))}</span></td><td class="n">${esc(L.createdAt)}</td><td>${esc(L.dev)}${L.who?' · '+esc(L.who):''}</td></tr>`).join(''):'<tr><td colspan="7" class="empty">결과 없음 · Sin resultados</td></tr>';
     $$('#tSr input[type=checkbox]').forEach(c=>c.onchange=()=>{const i=+c.dataset.i;c.checked?srSel.add(i):srSel.delete(i);c.closest('tr').classList.toggle('on',c.checked);srBtn()});
     $$('#tSr tbody tr[data-i]').forEach(tr=>tr.addEventListener('click',e=>{if(e.target.type==='checkbox')return;const l=labOf(srList[+tr.dataset.i]);drawLabel($('#label'),l);manual=[l];$('#lsheet').innerHTML='';$('#label').scrollIntoView({block:'center',behavior:'smooth'})}));
-  }catch(e){tb.innerHTML=`<tr><td colspan="7" class="empty">검색 실패 · Error: ${esc(e.message)}</td></tr>`}
+    $$('#tSr input[type=checkbox]').forEach(c=>{c.checked=srSel.has(+c.dataset.i);c.closest('tr').classList.toggle('on',c.checked)});
+    const left=srTotal-srList.length;$('#srMore').hidden=left<=0;$('#srMore').disabled=false;$('#srMore').textContent=`더 보기 · Ver más (+${Math.min(200,left)} / 남은 ${left}건)`;
+  }catch(e){if(more){$('#srMore').disabled=false;toast('불러오기 실패 · Error: '+e.message)}else tb.innerHTML=`<tr><td colspan="7" class="empty">검색 실패 · Error: ${esc(e.message)}</td></tr>`}
 }
-$('#srGo').onclick=srGo;$('#srQ').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();srGo()}});
+$('#srMore').onclick=()=>srGo(true);
+$('#srGo').onclick=()=>srGo();$('#srQ').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();srGo()}});
 $('#srAll').onclick=()=>{const all=srSel.size<srList.length;srSel=new Set(all?srList.map((_,i)=>i):[]);$$('#tSr input[type=checkbox]').forEach(c=>{c.checked=all;c.closest('tr').classList.toggle('on',all)});srBtn()};
 async function apiRaw(body){const r=await fetch(cfg.url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({token:cfg.tok,device:cfg.dev||'',who:cfg.who||'',...body})});return r.json()}
 const admPw=()=>LS.get('sammqr_admin','');
