@@ -57,6 +57,7 @@ input:focus,select:focus,textarea:focus,button:focus-visible{outline:3px solid v
 .hint{font-size:13px;color:var(--mute);margin:8px 0 0}
 .scanbar{display:flex;gap:8px;align-items:stretch;margin-top:14px}
 .scanbar input{flex:1;font-size:17px;border-width:2px}
+@media(max-width:600px){.scanbar{flex-wrap:wrap}.scanbar input{flex:1 1 100%}.scanbar>.b,.scanbar>label.b{flex:1 1 0}}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .chip{background:var(--bg);border-radius:99px;padding:4px 6px 4px 12px;font-size:14px;display:inline-flex;gap:6px;align-items:center}
 .chip button{border:0;background:transparent;color:var(--mute);font-size:18px;cursor:pointer;width:28px;height:28px}
@@ -130,6 +131,7 @@ td a,td button.lnk{color:inherit;font:inherit;background:none;border:0;padding:0
 #tSr input[type=checkbox]{width:22px;height:22px;min-height:0}
 #tSr tr.on{background:var(--okbg)}
 .lszbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.lszbar select{width:auto;flex:1 1 180px}.lszc{display:flex;gap:6px;align-items:center;white-space:nowrap}.lszc input{width:84px}
+.es{display:block;font-style:normal;font-weight:500;font-size:.78em;line-height:1.25;color:var(--mute)}.b .es{color:inherit;opacity:.85}.msg.es2{font-size:.88em;color:var(--mute);margin-top:2px}
 #print{display:none}
 @media(max-width:760px){.work,.two{grid-template-columns:minmax(0,1fr)}.stages button{min-height:54px;padding:7px 8px;font-size:14px}.stages button small{font-size:11px}}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:2px 0;padding-inline-start:6.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6em;margin-inline-start:-6.5em;color:var(--mute)}.stack td:empty{display:none}.tabs button{padding:12px 11px;font-size:14px}}
@@ -142,8 +144,8 @@ td a,td button.lnk{color:inherit;font:inherit;background:none;border:0;padding:0
 </head>
 <body>
 <header>
-  <div><h1>SAMM QR 스테이션</h1>
-    <div class="who"><span class="dot" id="net"></span><span id="whoTxt">단말 미설정</span></div></div>
+  <div><h1>SAMM QR 스테이션 <small style="font-size:.5em;font-weight:500;color:var(--mute)">Estación QR</small></h1>
+    <div class="who"><span class="dot" id="net"></span><span id="whoTxt">단말 미설정 · Sin equipo</span></div></div>
   <nav class="tabs" role="tablist">
     <button role="tab" id="t-work" aria-selected="true">작업 · Operación</button>
     <button role="tab" id="t-sum" aria-selected="false">현황 · Resumen</button>
@@ -164,8 +166,8 @@ td a,td button.lnk{color:inherit;font:inherit;background:none;border:0;padding:0
       <div id="scanWrap">
         <div class="scanbar">
           <input id="gun" placeholder="QR 스캔 / Escanee aquí" autocomplete="off" enterkeyhint="go">
-          <button class="b red" type="button" data-cam>카메라</button>
-          <label class="b alt" style="margin:0;display:inline-flex;align-items:center;color:var(--ink);font-size:15px" for="photo">사진</label>
+          <button class="b red" type="button" data-cam>카메라 · Cámara</button>
+          <label class="b alt" style="margin:0;display:inline-flex;align-items:center;color:var(--ink);font-size:15px" for="photo">사진 · Foto</label>
         </div>
         <p class="hint" id="stHint"></p>
       </div>
@@ -175,7 +177,7 @@ td a,td button.lnk{color:inherit;font:inherit;background:none;border:0;padding:0
       <div class="card" id="res"><div class="empty">단계를 고르고 QR을 스캔하세요.<br>Elija la etapa y escanee.</div></div>
       <div class="tot" id="tot"></div>
       <h3 style="margin-top:14px">이 단말 작업 기록 · Historial <span id="qn" class="r-q"></span></h3>
-      <div class="scroll"><table class="stack" id="feed"><thead><tr><th>시각</th><th>단계</th><th>ID</th><th>수량</th><th>결과</th></tr></thead><tbody></tbody></table></div>
+      <div class="scroll"><table class="stack" id="feed"><thead><tr><th>시각 <i class="es">Hora</i></th><th>단계 <i class="es">Etapa</i></th><th>ID</th><th>수량 <i class="es">Cant.</i></th><th>결과 <i class="es">Resultado</i></th></tr></thead><tbody></tbody></table></div>
     </div>
   </div>
 </section>
@@ -185,8 +187,8 @@ td a,td button.lnk{color:inherit;font:inherit;background:none;border:0;padding:0
   <div class="sumhead">
     <h2 style="margin:0">전체 현황 · Resumen general</h2>
     <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
-      <div class="seg" id="sumDays"><button type="button" data-d="1">오늘</button><button type="button" data-d="7">7일</button><button type="button" data-d="30">30일</button></div>
-      <button class="b alt" type="button" id="sumRe">새로고침</button>
+      <div class="seg" id="sumDays"><button type="button" data-d="1">오늘 · Hoy</button><button type="button" data-d="7">7일 · días</button><button type="button" data-d="30">30일 · días</button></div>
+      <button class="b alt" type="button" id="sumRe">새로고침 · Actualizar</button>
     </div>
   </div>
   <p class="hint" id="sumAt" style="margin-top:-6px">모든 단말의 기록을 모아 보여줍니다 · Todos los equipos</p>
@@ -194,15 +196,15 @@ td a,td button.lnk{color:inherit;font:inherit;background:none;border:0;padding:0
   <div id="stl"></div>
   <div class="two">
     <div>
-      <div class="sec hold"><h3>보류 중 · Retenidos <span id="holdN"></span></h3><div class="scroll"><table class="stack" id="tHold"><thead><tr><th>ID</th><th>품번</th><th>수량</th><th>사유</th><th>마지막 단계</th></tr></thead><tbody></tbody></table></div></div>
-      <div class="sec"><h3>원재료 재고 · Inventario MP</h3><div class="scroll"><table class="stack" id="tRm"><thead><tr><th>품번</th><th>구분</th><th>창고</th><th>IQC 대기</th><th>현장</th><th>가용 Lot</th><th>보류</th></tr></thead><tbody></tbody></table></div></div>
+      <div class="sec hold"><h3>보류 중 · Retenidos <span id="holdN"></span></h3><div class="scroll"><table class="stack" id="tHold"><thead><tr><th>ID</th><th>품번 <i class="es">No. parte</i></th><th>수량 <i class="es">Cant.</i></th><th>사유 <i class="es">Motivo</i></th><th>마지막 단계 <i class="es">Última etapa</i></th></tr></thead><tbody></tbody></table></div></div>
+      <div class="sec"><h3>원재료 재고 · Inventario MP</h3><div class="scroll"><table class="stack" id="tRm"><thead><tr><th>품번 <i class="es">No. parte</i></th><th>구분 <i class="es">Tipo</i></th><th>창고 <i class="es">Almacén</i></th><th>IQC 대기 <i class="es">Espera IQC</i></th><th>현장 <i class="es">Piso</i></th><th>가용 Lot <i class="es">Lotes disp.</i></th><th>보류 <i class="es">Retenido</i></th></tr></thead><tbody></tbody></table></div></div>
     </div>
     <div>
-      <div class="sec"><h3>제품 재고 · Inventario PT (박스 / 수량)</h3><div class="scroll"><table class="stack" id="tPd"><thead><tr><th>품번</th><th>구분</th><th>검사대기</th><th>출하 가능</th><th>보류</th></tr></thead><tbody></tbody></table></div></div>
-      <div class="sec"><h3>단말별 작업 · Por equipo</h3><div class="scroll"><table class="stack" id="tDev"><thead><tr><th>단말</th><th>작업자</th><th>처리</th><th>차단</th><th>마지막</th></tr></thead><tbody></tbody></table></div></div>
+      <div class="sec"><h3>제품 재고 · Inventario PT (박스 / 수량 · cajas / cant.)</h3><div class="scroll"><table class="stack" id="tPd"><thead><tr><th>품번 <i class="es">No. parte</i></th><th>구분 <i class="es">Tipo</i></th><th>검사대기 <i class="es">Espera insp.</i></th><th>출하 가능 <i class="es">Para embarque</i></th><th>보류 <i class="es">Retenido</i></th></tr></thead><tbody></tbody></table></div></div>
+      <div class="sec"><h3>단말별 작업 · Por equipo</h3><div class="scroll"><table class="stack" id="tDev"><thead><tr><th>단말 <i class="es">Equipo</i></th><th>작업자 <i class="es">Operador</i></th><th>처리 <i class="es">Proc.</i></th><th>차단 <i class="es">Bloq.</i></th><th>마지막 <i class="es">Último</i></th></tr></thead><tbody></tbody></table></div></div>
     </div>
   </div>
-  <div class="sec"><h3>최근 작업 (전체 단말) · Últimos movimientos</h3><div class="scroll"><table class="stack" id="tRec"><thead><tr><th>시각</th><th>단말</th><th>단계</th><th>ID</th><th>품번</th><th>수량</th><th>결과</th></tr></thead><tbody></tbody></table></div><div class="btns"><button class="b alt" type="button" id="recMore" hidden>더 보기 · Ver más</button></div></div>
+  <div class="sec"><h3>최근 작업 (전체 단말) · Últimos movimientos</h3><div class="scroll"><table class="stack" id="tRec"><thead><tr><th>시각 <i class="es">Hora</i></th><th>단말 <i class="es">Equipo</i></th><th>단계 <i class="es">Etapa</i></th><th>ID</th><th>품번 <i class="es">No. parte</i></th><th>수량 <i class="es">Cant.</i></th><th>결과 <i class="es">Resultado</i></th></tr></thead><tbody></tbody></table></div><div class="btns"><button class="b alt" type="button" id="recMore" hidden>더 보기 · Ver más</button></div></div>
 </section>
 
 <!-- ================= 이동 ================= -->
@@ -210,10 +212,10 @@ td a,td button.lnk{color:inherit;font:inherit;background:none;border:0;padding:0
   <div class="sumhead">
     <h2 style="margin:0">창고 이동 현황 · Movimientos entre áreas</h2>
     <div class="mvbar">
-      <div class="seg" id="movDays"><button type="button" data-d="1">오늘</button><button type="button" data-d="7">7일</button><button type="button" data-d="30">30일</button></div>
+      <div class="seg" id="movDays"><button type="button" data-d="1">오늘 · Hoy</button><button type="button" data-d="7">7일 · días</button><button type="button" data-d="30">30일 · días</button></div>
       <select id="movArea" aria-label="구역"><option value="">전체 구역 · Todas</option></select>
       <input id="movPn" placeholder="품번 검색 · No. parte" aria-label="품번 검색">
-      <button class="b alt" type="button" id="movRe">새로고침</button>
+      <button class="b alt" type="button" id="movRe">새로고침 · Actualizar</button>
     </div>
   </div>
   <p class="hint" id="movAt" style="margin-top:-6px">각 단계 스캔이 물건을 어느 구역에서 어느 구역으로 옮겼는지 보여줍니다 · Basado en los escaneos de cada etapa</p>
@@ -221,8 +223,8 @@ td a,td button.lnk{color:inherit;font:inherit;background:none;border:0;padding:0
   <div class="flow" id="flowSide"></div>
   <div class="exflow" id="flowEx"></div>
   <div class="two">
-    <div class="sec"><h3>구역별 재고 · Inventario por área <span id="stkN" class="r-q"></span></h3><div class="scroll"><table class="stack" id="tStk"><thead><tr><th>구역</th><th>품번</th><th>구분</th><th>수량</th><th>Lot·박스</th><th>세부</th></tr></thead><tbody></tbody></table></div></div>
-    <div class="sec"><h3>이동 내역 · Movimientos <span id="mvN" class="r-q"></span></h3><div class="scroll"><table class="stack" id="tMv"><thead><tr><th>시각</th><th>단계</th><th>ID</th><th>품번</th><th>이동</th><th>수량</th><th>단말</th></tr></thead><tbody></tbody></table></div><div class="btns"><button class="b alt" type="button" id="mvMore" hidden>더 보기 · Ver más</button></div></div>
+    <div class="sec"><h3>구역별 재고 · Inventario por área <span id="stkN" class="r-q"></span></h3><div class="scroll"><table class="stack" id="tStk"><thead><tr><th>구역 <i class="es">Área</i></th><th>품번 <i class="es">No. parte</i></th><th>구분 <i class="es">Tipo</i></th><th>수량 <i class="es">Cant.</i></th><th>Lot·박스 <i class="es">Lotes/cajas</i></th><th>세부 <i class="es">Detalle</i></th></tr></thead><tbody></tbody></table></div></div>
+    <div class="sec"><h3>이동 내역 · Movimientos <span id="mvN" class="r-q"></span></h3><div class="scroll"><table class="stack" id="tMv"><thead><tr><th>시각 <i class="es">Hora</i></th><th>단계 <i class="es">Etapa</i></th><th>ID</th><th>품번 <i class="es">No. parte</i></th><th>이동 <i class="es">Movimiento</i></th><th>수량 <i class="es">Cant.</i></th><th>단말 <i class="es">Equipo</i></th></tr></thead><tbody></tbody></table></div><div class="btns"><button class="b alt" type="button" id="mvMore" hidden>더 보기 · Ver más</button></div></div>
   </div>
 </section>
 
@@ -231,13 +233,13 @@ td a,td button.lnk{color:inherit;font:inherit;background:none;border:0;padding:0
   <div class="two">
     <div>
       <h2>Lot · 박스 조회 · Consultar</h2>
-      <div class="scanbar"><input id="findIn" placeholder="QR 스캔 또는 ID 입력" autocomplete="off" enterkeyhint="search"><button class="b" id="findBtn" type="button">조회</button><button class="b red" type="button" data-cam>카메라</button></div>
-      <p class="hint">원재료 Lot을 조회하면 그 Lot이 투입된 제품 박스까지 함께 보입니다 (추적성).</p>
+      <div class="scanbar"><input id="findIn" placeholder="QR 스캔 또는 ID 입력 · Escanee o escriba ID" autocomplete="off" enterkeyhint="search"><button class="b" id="findBtn" type="button">조회 · Buscar</button><button class="b red" type="button" data-cam>카메라 · Cámara</button></div>
+      <p class="hint">원재료 Lot을 조회하면 그 Lot이 투입된 제품 박스까지 함께 보입니다 (추적성).<br>Al consultar un lote de MP también se ven las cajas donde se usó (trazabilidad).</p>
       <div id="findCard" style="margin-top:14px"></div>
     </div>
     <div>
       <h3>이력 · Historial</h3>
-      <div class="scroll"><table class="stack" id="hist"><thead><tr><th>시각</th><th>단계</th><th>ID</th><th>수량</th><th>참조</th><th>결과</th></tr></thead><tbody><tr><td colspan="6" class="empty">조회 결과가 여기에 표시됩니다.</td></tr></tbody></table></div>
+      <div class="scroll"><table class="stack" id="hist"><thead><tr><th>시각 <i class="es">Hora</i></th><th>단계 <i class="es">Etapa</i></th><th>ID</th><th>수량 <i class="es">Cant.</i></th><th>참조 <i class="es">Referencia</i></th><th>결과 <i class="es">Resultado</i></th></tr></thead><tbody><tr><td colspan="6" class="empty">조회 결과가 여기에 표시됩니다 · Aquí aparece el resultado.</td></tr></tbody></table></div>
       <div id="kids"></div>
     </div>
   </div>
@@ -248,28 +250,28 @@ td a,td button.lnk{color:inherit;font:inherit;background:none;border:0;padding:0
   <div class="two">
     <form id="lf" autocomplete="off">
       <h2>수동 라벨 · Etiqueta manual</h2>
-      <p class="hint" style="margin-top:0">위치 QR·팔레트 라벨, 또는 등록된 Lot 재발행용. 원재료·제품 라벨은 작업 탭의 입고/생산완료에서 발행하세요.</p>
+      <p class="hint" style="margin-top:0">위치 QR·팔레트 라벨, 또는 등록된 Lot 재발행용. 원재료·제품 라벨은 작업 탭의 입고/생산완료에서 발행하세요.<br>Etiquetas de ubicación/tarima o reimpresión. Las etiquetas de MP y PT se emiten en Operación (Recibo / Producción).</p>
       <label for="lty">구분 · Tipo</label>
       <select id="lty"><option value="LOC">위치 QR · Ubicación</option><option value="PLT">팔레트 · Tarima</option></select>
       <label for="lid">ID</label><input id="lid" value="A-01-01">
-      <label for="lcnt">연속 발행 수량 (끝 번호 자동 증가)</label><input id="lcnt" type="number" min="1" max="200" value="1">
-      <div class="btns"><button class="b red" type="submit">미리보기</button><button class="b" type="button" id="lprint">인쇄 · Imprimir</button></div>
+      <label for="lcnt">연속 발행 수량 · Cantidad consecutiva <span style="font-weight:500">(끝 번호 자동 증가 · número final automático)</span></label><input id="lcnt" type="number" min="1" max="200" value="1">
+      <div class="btns"><button class="b red" type="submit">미리보기 · Vista previa</button><button class="b" type="button" id="lprint">인쇄 · Imprimir</button></div>
       <h3 style="margin-top:22px">Lot 재발행 · Reimprimir</h3>
-      <div class="scanbar"><input id="reId" placeholder="RM-… / FG-… ID"><button class="b" type="button" id="reBtn">재발행</button></div>
+      <div class="scanbar"><input id="reId" placeholder="RM-… / FG-… ID"><button class="b" type="button" id="reBtn">재발행 · Reimprimir</button></div>
     </form>
     <div class="stage"><canvas id="label" width="1250" height="900"></canvas><div class="labels" id="lsheet"></div></div>
   </div>
   <div class="srch">
     <h2>Lot 검색 · 재발행 (모든 단말) · Buscar y reimprimir</h2>
-    <p class="hint" style="margin-top:0">다른 사람·다른 단말이 만든 라벨도 찾아서 다시 뽑을 수 있습니다. 행을 누르면 위에 미리보기가 나옵니다.</p>
+    <p class="hint" style="margin-top:0">다른 사람·다른 단말이 만든 라벨도 찾아서 다시 뽑을 수 있습니다. 행을 누르면 위에 미리보기가 나옵니다.<br>También puede buscar e imprimir etiquetas hechas por otros. Toque una fila para ver la vista previa.</p>
     <div class="srbar">
       <input id="srQ" placeholder="ID · 품번 · 품명 · ID, parte o descripción" autocomplete="off" enterkeyhint="search">
       <select id="srKind" aria-label="구분"><option value="">전체 · Todos</option><option value="RM">원재료 · MP</option><option value="FG">완제품 · PT</option><option value="SF">반제품 · Semi</option></select>
-      <select id="srDays" aria-label="기간"><option value="7">최근 7일</option><option value="30">최근 30일</option><option value="0">전체 기간</option></select>
+      <select id="srDays" aria-label="기간"><option value="7">최근 7일 · 7 días</option><option value="30">최근 30일 · 30 días</option><option value="0">전체 기간 · Todo</option></select>
       <button class="b" type="button" id="srGo">검색 · Buscar</button>
     </div>
-    <div class="btns"><button class="b alt" type="button" id="srAll">전체 선택</button><button class="b red" type="button" id="srPrint" disabled>선택 라벨 인쇄 · Imprimir (0)</button><button class="b" type="button" id="srDel" hidden disabled style="background:#7a1010;border-color:#7a1010">선택 Lot 삭제 (관리자)</button><span class="hint" id="srN" style="align-self:center;margin:0"></span></div>
-    <div class="scroll"><table class="stack" id="tSr"><thead><tr><th>선택</th><th>ID</th><th>품번</th><th>수량</th><th>상태</th><th>생성일</th><th>생성 단말 · 작업자</th></tr></thead><tbody><tr><td colspan="7" class="empty">검색어를 넣고 [검색] (비우면 최근 목록)</td></tr></tbody></table></div>
+    <div class="btns"><button class="b alt" type="button" id="srAll">전체 선택 · Todos</button><button class="b red" type="button" id="srPrint" disabled>선택 라벨 인쇄 · Imprimir (0)</button><button class="b" type="button" id="srDel" hidden disabled style="background:#7a1010;border-color:#7a1010">선택 Lot 삭제 · Borrar (0)</button><span class="hint" id="srN" style="align-self:center;margin:0"></span></div>
+    <div class="scroll"><table class="stack" id="tSr"><thead><tr><th>선택 <i class="es">Sel.</i></th><th>ID</th><th>품번 <i class="es">No. parte</i></th><th>수량 <i class="es">Cant.</i></th><th>상태 <i class="es">Estado</i></th><th>생성일 <i class="es">Creado</i></th><th>생성 단말 · 작업자 <i class="es">Creado por</i></th></tr></thead><tbody><tr><td colspan="7" class="empty">검색어를 넣고 [검색] (비우면 최근 목록) · Escriba y presione [Buscar]</td></tr></tbody></table></div>
   </div>
 </section>
 
@@ -283,35 +285,35 @@ td a,td button.lnk{color:inherit;font:inherit;background:none;border:0;padding:0
         <div><label for="sWho">작업자 · Operador</label><input id="sWho" placeholder="이름 / Nombre"></div>
       </div>
       <label for="lsz">라벨 크기 · Tamaño de etiqueta (mm)</label>
-      <div class="lszbar"><select id="lsz" aria-label="라벨 크기 선택"><option value="125x90">125 × 90 (기본)</option><option value="100x50">100 × 50</option><option value="100x75">100 × 75</option><option value="100x100">100 × 100</option><option value="100x150">100 × 150</option><option value="75x50">75 × 50</option><option value="60x40">60 × 40</option><option value="custom">직접 입력 · Personalizado</option></select>
+      <div class="lszbar"><select id="lsz" aria-label="라벨 크기 선택"><option value="125x90">125 × 90 (기본 · predeterminado)</option><option value="100x50">100 × 50</option><option value="100x75">100 × 75</option><option value="100x100">100 × 100</option><option value="100x150">100 × 150</option><option value="75x50">75 × 50</option><option value="60x40">60 × 40</option><option value="custom">직접 입력 · Personalizado</option></select>
       <span class="lszc"><input id="lw" type="number" min="30" max="200" step="1" inputmode="numeric" aria-label="가로 mm"> × <input id="lh" type="number" min="30" max="200" step="1" inputmode="numeric" aria-label="세로 mm"> mm</span></div>
       <label for="psz">인쇄 용지 · Papel</label>
-      <select id="psz"><option value="roll">라벨 용지 (1장 = 라벨 1개)</option><option value="a4">A4 (자동 배치)</option><option value="letter">Letter (자동 배치)</option></select>
+      <select id="psz"><option value="roll">라벨 용지 · Rollo de etiquetas (1장 = 1개)</option><option value="a4">A4 (자동 배치 · automático)</option><option value="letter">Letter (자동 배치 · automático)</option></select>
       <p class="hint" id="pszInfo" style="font-weight:600"></p>
-      <p class="hint">라벨 프린터: 인쇄 창에서 용지 크기를 같게, 여백 "없음", 배율 100%.</p>
-      <h2 style="margin-top:22px">Google Sheets 연동</h2>
+      <p class="hint">라벨 프린터: 인쇄 창에서 용지 크기를 같게, 여백 "없음", 배율 100%.<br>Impresora de etiquetas: mismo tamaño de papel, márgenes "Ninguno", escala 100%.</p>
+      <h2 style="margin-top:22px">Google Sheets 연동 · Conexión</h2>
       <label for="sUrl">웹 앱 주소 · URL</label><input id="sUrl" placeholder="https://script.google.com/macros/s/…/exec">
       <label for="sTok">접속 키 · Clave</label><input id="sTok">
       <div class="btns">
-        <button class="b" id="sSave" type="button">저장·연결 테스트</button>
-        <button class="b alt" id="sQr" type="button">설정 QR 보기</button>
-        <button class="b alt" id="sSend" type="button">미전송 재전송</button>
+        <button class="b" id="sSave" type="button">저장·연결 테스트 · Guardar y probar</button>
+        <button class="b alt" id="sQr" type="button">설정 QR 보기 · QR de configuración</button>
+        <button class="b alt" id="sSend" type="button">미전송 재전송 · Reenviar pendientes</button>
       </div>
-      <p class="hint" id="syncSt">미설정</p>
+      <p class="hint" id="syncSt">미설정 · Sin configurar</p>
       <canvas id="cfgQr" width="360" height="360" hidden></canvas>
-      <p class="hint">새 단말은 작업 탭에서 이 설정 QR을 스캔하면 자동 설정됩니다. 설정 QR은 외부 유출 주의.</p>
+      <p class="hint">새 단말은 작업 탭에서 이 설정 QR을 스캔하면 자동 설정됩니다. 설정 QR은 외부 유출 주의.<br>Un equipo nuevo se configura escaneando este QR en Operación. No comparta este QR.</p>
     </div>
     <div>
-      <h2>기록 관리</h2>
-      <div class="btns" style="margin-top:0"><button class="b alt" id="csvCopy" type="button">작업 기록 CSV 복사</button><button class="b alt" id="feedClr" type="button">이 단말 기록 지우기</button></div>
-      <p class="hint">시트(공용 기록)는 지워지지 않습니다. 이 단말에 보이는 목록만 지웁니다.</p>
-      <h3 style="margin-top:20px">관리자 모드 (테스트 데이터 삭제)</h3>
-      <div id="admOff"><div class="scanbar"><input id="admPw" type="password" placeholder="관리자 비밀번호" autocomplete="off"><button class="b" type="button" id="admOn">켜기</button></div>
-      <p class="hint">비밀번호를 넣은 이 단말에서만 라벨 탭 → Lot 검색 목록에 [선택 Lot 삭제] 버튼이 나타납니다.</p></div>
-      <div id="admBox" hidden><p class="hint" style="color:#7a1010;font-weight:700;margin-top:0">● 관리자 모드 켜짐 — 이 단말에서만 삭제 가능</p><div class="btns" style="margin-top:0"><button class="b alt" type="button" id="admOffBtn">관리자 모드 끄기</button></div>
-      <p class="hint">삭제하면 Lot과 그 거래기록이 시트에서 빠지고 <b>삭제기록</b> 탭에 보관됩니다. 같은 번호는 다시 발급되지 않습니다.</p></div>
+      <h2>기록 관리 · Registros</h2>
+      <div class="btns" style="margin-top:0"><button class="b alt" id="csvCopy" type="button">작업 기록 CSV 복사 · Copiar CSV</button><button class="b alt" id="feedClr" type="button">이 단말 기록 지우기 · Borrar historial local</button></div>
+      <p class="hint">시트(공용 기록)는 지워지지 않습니다. 이 단말에 보이는 목록만 지웁니다.<br>La hoja compartida no se borra; solo la lista de este equipo.</p>
+      <h3 style="margin-top:20px">관리자 모드 · Modo administrador <span style="font-weight:500">(테스트 데이터 삭제 · borrar datos de prueba)</span></h3>
+      <div id="admOff"><div class="scanbar"><input id="admPw" type="password" placeholder="관리자 비밀번호 · Contraseña" autocomplete="off"><button class="b" type="button" id="admOn">켜기 · Activar</button></div>
+      <p class="hint">비밀번호를 넣은 이 단말에서만 라벨 탭 → Lot 검색 목록에 [선택 Lot 삭제] 버튼이 나타납니다.<br>Solo en este equipo aparece el botón [Borrar] en Etiquetas → búsqueda de lotes.</p></div>
+      <div id="admBox" hidden><p class="hint" style="color:#7a1010;font-weight:700;margin-top:0">● 관리자 모드 켜짐 — 이 단말에서만 삭제 가능 · Activo solo en este equipo</p><div class="btns" style="margin-top:0"><button class="b alt" type="button" id="admOffBtn">관리자 모드 끄기 · Desactivar</button></div>
+      <p class="hint">삭제하면 Lot과 그 거래기록이 시트에서 빠지고 <b>삭제기록</b> 탭에 보관됩니다. 같은 번호는 다시 발급되지 않습니다.<br>Al borrar, el lote y sus registros pasan a la pestaña 삭제기록 de la hoja; el número no se vuelve a usar.</p></div>
       <h3 style="margin-top:20px">단계별 규칙 · Reglas</h3>
-      <div class="scroll"><table class="stack" id="rules"><thead><tr><th>단계</th><th>처리</th><th>차단 · 경고</th></tr></thead><tbody></tbody></table></div>
+      <div class="scroll"><table class="stack" id="rules"><thead><tr><th>단계 <i class="es">Etapa</i></th><th>처리 <i class="es">Proc.</i></th><th>차단 · 경고 <i class="es">Bloqueo · aviso</i></th></tr></thead><tbody></tbody></table></div>
     </div>
   </div>
 </section>
@@ -333,39 +335,40 @@ const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.par
 const today=()=>new Date().toLocaleDateString('sv-SE');
 const nowStr=()=>new Date().toLocaleString('sv-SE').slice(0,19);
 const uidGen=()=>crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2);
-const KIND={RES:['Resin','kg'],CMP:['Component','pcs'],FG:['완제품','EA'],SF:['반제품','EA']};
+const KIND={RES:['Resin','kg'],CMP:['Component','pcs'],FG:['완제품 · Terminado','EA'],SF:['반제품 · Semi','EA']};
 const LT={RM:['원재료 Lot','Materia prima'],FG:['완제품 박스','Producto terminado'],SF:['반제품 박스','Semiterminado'],PLT:['팔레트','Tarima'],LOC:['위치 QR','Ubicación']};
 
 /* ---------------- stages ---------------- */
 const ST={
- RCV:{n:'①',ko:'원재료 입고',es:'Recibo MP',create:'RM',hint:'입력 후 "입고 등록"을 누르면 Lot 번호와 QR 라벨이 발행됩니다. 입고된 Lot은 IQC 대기 상태입니다.'},
- IQC:{n:'②',ko:'원재료 검사',es:'Inspección MP (IQC)',hint:'판정을 고르고 원재료 Lot을 연속 스캔하세요. 합격 → 가용(불출 가능), 불합격 → 보류구역.'},
- ISS:{n:'③',ko:'원재료 불출',es:'Salida MP',hint:'불출 수량을 비우면 창고 잔량 전량 불출. IQC 미완료·보류 Lot은 차단, 먼저 입고된 Lot이 있으면 FIFO 차단 (예외 사유 입력 시 통과).'},
- RTN:{n:'④',ko:'원재료 반납',es:'Devolución MP',hint:'남은 수량(Resin은 kg)을 입력하고 Lot QR을 스캔하세요. 불출량보다 많이 반납할 수 없습니다.'},
- PRD:{n:'⑤',ko:'생산완료',es:'Producción',create:'PD',hint:'투입 원재료 Lot QR을 먼저 스캔해 연결한 뒤 "생산 등록"을 누르면 박스 라벨이 발행됩니다.'},
- INS:{n:'⑥',ko:'제품 검사',es:'Inspección PT',hint:'판정을 고르고 제품 박스를 연속 스캔하세요. 불합격은 보류구역으로 갑니다.'},
- SHP:{n:'⑦',ko:'출하',es:'Embarque',hint:'고객/출하지시를 입력하고 박스를 연속 스캔. 검사대기·보류 박스와 FIFO 위반(먼저 생산된 합격 박스가 남음)은 차단됩니다.'},
- RMA:{n:'⑧',ko:'반품',es:'Devolución',ex:1,hint:'출하된 박스만 반품 가능. 반품 박스는 보류구역으로 들어갑니다.'},
- SCR:{n:'⑨',ko:'폐기',es:'Desecho',ex:1,hint:'수량을 비우면 전량 폐기. 출하된 박스는 반품 처리 후 폐기하세요.'}};
+ RCV:{n:'①',ko:'원재료 입고',es:'Recibo MP',create:'RM',hint:'입력 후 "입고 등록"을 누르면 Lot 번호와 QR 라벨이 발행됩니다. 입고된 Lot은 IQC 대기 상태입니다.',hes:'Al presionar "Registrar" se emiten el número de lote y la etiqueta QR. El lote queda en espera de IQC.'},
+ IQC:{n:'②',ko:'원재료 검사',es:'Inspección MP (IQC)',hint:'판정을 고르고 원재료 Lot을 연속 스캔하세요. 합격 → 가용(불출 가능), 불합격 → 보류구역.',hes:'Elija el resultado y escanee los lotes de MP. Aprobado → disponible (se puede surtir); rechazado → zona de retenidos.'},
+ ISS:{n:'③',ko:'원재료 불출',es:'Salida MP',hint:'불출 수량을 비우면 창고 잔량 전량 불출. IQC 미완료·보류 Lot은 차단, 먼저 입고된 Lot이 있으면 FIFO 차단 (예외 사유 입력 시 통과).',hes:'Cantidad vacía = surtir todo lo del almacén. Lotes sin IQC o retenidos se bloquean; si hay un lote más antiguo se bloquea por FIFO (pasa con motivo de excepción).'},
+ RTN:{n:'④',ko:'원재료 반납',es:'Devolución MP',hint:'남은 수량(Resin은 kg)을 입력하고 Lot QR을 스캔하세요. 불출량보다 많이 반납할 수 없습니다.',hes:'Escriba la cantidad sobrante (Resin en kg) y escanee el QR del lote. No puede devolver más de lo surtido.'},
+ PRD:{n:'⑤',ko:'생산완료',es:'Producción',create:'PD',hint:'투입 원재료 Lot QR을 먼저 스캔해 연결한 뒤 "생산 등록"을 누르면 박스 라벨이 발행됩니다.',hes:'Primero escanee los QR de los lotes de MP usados y luego presione "Registrar": se emiten las etiquetas de caja.'},
+ INS:{n:'⑥',ko:'제품 검사',es:'Inspección PT',hint:'판정을 고르고 제품 박스를 연속 스캔하세요. 불합격은 보류구역으로 갑니다.',hes:'Elija el resultado y escanee las cajas. Las rechazadas van a la zona de retenidos.'},
+ SHP:{n:'⑦',ko:'출하',es:'Embarque',hint:'고객/출하지시를 입력하고 박스를 연속 스캔. 검사대기·보류 박스와 FIFO 위반(먼저 생산된 합격 박스가 남음)은 차단됩니다.',hes:'Escriba cliente/orden y escanee las cajas. Se bloquean cajas sin inspección, retenidas y las que violan FIFO (queda una caja aprobada más antigua).'},
+ RMA:{n:'⑧',ko:'반품',es:'Devolución',ex:1,hint:'출하된 박스만 반품 가능. 반품 박스는 보류구역으로 들어갑니다.',hes:'Solo cajas embarcadas. La devolución entra a la zona de retenidos.'},
+ SCR:{n:'⑨',ko:'폐기',es:'Desecho',ex:1,hint:'수량을 비우면 전량 폐기. 출하된 박스는 반품 처리 후 폐기하세요.',hes:'Cantidad vacía = desechar todo. Una caja embarcada se desecha después de registrar su devolución.'}};
+const RULES_ES={"RCV": ["Emite lote · proveedor→almacén MP · espera IQC", "Bloquea sin parte/cantidad e ID duplicado"], "IQC": ["Aprobado→disponible / rechazado→retenidos", "Bloquea cajas de producto; motivo obligatorio si rechaza"], "ISS": ["Almacén MP→piso", "Bloquea sin IQC/retenido/desechado, exceso de saldo y FIFO (pasa con motivo)"], "RTN": ["Piso→almacén MP", "Bloquea devolver más de lo surtido"], "PRD": ["Piso→almacén PT · emite cajas · vincula lote MP", "Bloquea lote no registrado; aviso si no vinculado/no surtido"], "INS": ["Aprobado / rechazado→retenidos", "Bloquea lotes MP y cajas embarcadas/desechadas"], "SHP": ["Almacén PT→cliente", "Bloquea sin inspección, retenidas, embarque doble y FIFO; cliente obligatorio"], "RMA": ["Cliente→retenidos", "Bloquea cajas no embarcadas; motivo obligatorio"], "SCR": ["→desecho · resta saldo", "Bloquea cajas embarcadas; motivo obligatorio"]};
 const RULES={RCV:['Lot 발행 · 공급사→원재료창고 · IQC 대기','품번·수량 누락 차단, 중복 ID 차단'],IQC:['합격→가용 / 불합격→보류구역','제품 박스 차단, 불합격 사유 필수'],ISS:['원재료창고→생산현장','IQC 미완료·보류·폐기 차단, 잔량 초과 차단, FIFO 위반 차단(예외 사유 시 통과)'],RTN:['생산현장→원재료창고','불출량 초과 반납 차단'],PRD:['생산현장→제품창고 · 박스 발행 · 원재료 Lot 연결','미등록 Lot 차단, 미연결·미불출 경고'],INS:['합격 / 불합격→보류구역','원재료 Lot·출하·폐기 박스 차단'],SHP:['제품창고→고객','검사대기·보류·중복 출하·FIFO 위반 차단, 고객 필수'],RMA:['고객→보류구역','미출하 박스 차단, 사유 필수'],SCR:['→폐기 · 잔량 차감','출하 박스 차단, 사유 필수']};
-$('#rules tbody').innerHTML=Object.entries(ST).map(([k,s])=>`<tr><td>${s.n} ${s.ko}</td><td>${RULES[k][0]}</td><td>${RULES[k][1]}</td></tr>`).join('');
+$('#rules tbody').innerHTML=Object.entries(ST).map(([k,s])=>`<tr><td>${s.n} ${s.ko}<i class="es">${s.es}</i></td><td>${RULES[k][0]}<i class="es">${RULES_ES[k][0]}</i></td><td>${RULES[k][1]}<i class="es">${RULES_ES[k][1]}</i></td></tr>`).join('');
 $('#stages').innerHTML=Object.entries(ST).map(([k,s])=>`<button type="button" data-st="${k}" class="${s.ex?'ex':''}" aria-pressed="false"><b>${s.n}</b>${s.ko}<small>${s.es}</small></button>`).join('');
 
 let stage=LS.get('q3_stage','RCV'), P=LS.get('q3_params',{}), links=[], sess={};
 const pnN=(pn,nm)=>esc(pn)+(nm?`<br><small style="color:var(--mute)">${esc(nm)}</small>`:'');
 const field=(id,lab,html)=>`<label for="${id}">${lab}</label>${html}`;
-const fifoBox=g=>field('f_fifo','FIFO 예외 사유 · Excepción FIFO <span style="font-weight:500">(선입선출을 못 지킬 때만 · solo si no se puede)</span>',inp('f_fifo','예: 먼저 Lot이 하단 적재 · ej. lote viejo abajo'))+`<details class="sync" id="fifoBox"><summary>선입선출 순서 보기 · Orden FIFO</summary><div class="scanbar"><input id="fifoPn" placeholder="품번 (비우면 품번별 1~3순위)" autocomplete="off"><button class="b" type="button" id="fifoGo" data-g="${g}">보기</button></div><div class="scroll"><table class="stack" id="tFifo"><thead><tr><th>순서</th><th>ID</th><th>품번</th><th>잔량</th><th>${g==='RM'?'입고일':'생산일'}</th></tr></thead><tbody><tr><td colspan="5" class="empty">품번을 넣고 [보기]</td></tr></tbody></table></div></details>`;
+const fifoBox=g=>field('f_fifo','FIFO 예외 사유 · Excepción FIFO <span style="font-weight:500">(선입선출을 못 지킬 때만 · solo si no se puede)</span>',inp('f_fifo','예: 먼저 Lot이 하단 적재 · ej. lote viejo abajo'))+`<details class="sync" id="fifoBox"><summary>선입선출 순서 보기 · Orden FIFO</summary><div class="scanbar"><input id="fifoPn" placeholder="품번 (비우면 1~3순위) · No. parte" autocomplete="off"><button class="b" type="button" id="fifoGo" data-g="${g}">보기 · Ver</button></div><div class="scroll"><table class="stack" id="tFifo"><thead><tr><th>순서 <i class="es">Orden</i></th><th>ID</th><th>품번 <i class="es">No. parte</i></th><th>잔량 <i class="es">Saldo</i></th><th>${g==='RM'?'입고일 <i class="es">Recibo</i>':'생산일 <i class="es">Producción</i>'}</th></tr></thead><tbody><tr><td colspan="5" class="empty">품번을 넣고 [보기] · Escriba no. parte y presione [Ver]</td></tr></tbody></table></div></details>`;
 const inp=(id,ph='',type='text',extra='')=>`<input id="${id}" type="${type}" placeholder="${esc(ph)}" ${extra} value="${esc(P[id]??'')}">`;
 const kindSeg=(opts)=>`<div class="seg" id="f_kind">${opts.map(k=>`<button type="button" data-k="${k}" aria-pressed="${(P.f_kind||opts[0])===k}">${KIND[k][0]} (${KIND[k][1]})</button>`).join('')}</div>`;
 function form(){
-  const s=ST[stage];$('#stTitle').textContent=`${s.n} ${s.ko} · ${s.es}`;$('#stHint').textContent=s.hint;
+  const s=ST[stage];$('#stTitle').textContent=`${s.n} ${s.ko} · ${s.es}`;$('#stHint').innerHTML=esc(s.hint)+'<br>'+esc(s.hes);
   let h='';
   if(stage==='RCV'){if(!['RES','CMP'].includes(P.f_kind))P.f_kind='RES';
     h=field('f_kind','원재료 구분 · Tipo',kindSeg(['RES','CMP']))+`<div class="row"><div>${field('f_pn','품번 · No. de parte *',inp('f_pn','PP-HJ500'))}</div><div>${field('f_name','품명 · Descripción',inp('f_name','예: PP 수지 검정 · Resina PP negra'))}</div></div>`+
     `<div class="row"><div>${field('f_qty','Lot당 수량 · Cantidad por lote',inp('f_qty','25','number','inputmode="decimal" min="0" step="any"'))}</div><div>${field('f_cnt','Lot(포대) 수 · Núm. de lotes',inp('f_cnt','1','number','inputmode="numeric" min="1" max="100"'))}</div></div>`+
-    field('f_ref','공급사 Lot / 입고서 · Lote proveedor',inp('f_ref','선택'))+`<div class="btns"><button class="b red" type="button" id="go">입고 등록 + 라벨 · Registrar</button></div>`}
-  if(stage==='ISS')h=`<div class="row"><div>${field('f_ref','설비 / 작업지시 · Máquina / OT',inp('f_ref','M-07'))}</div><div>${field('f_qty','불출 수량 (빈칸=전량)',inp('f_qty','전량','number','inputmode="decimal" step="any"'))}</div></div>`+fifoBox('RM');
-  if(stage==='RTN')h=field('f_qty','반납 수량 · Cantidad devuelta *',inp('f_qty','kg / pcs','number','inputmode="decimal" step="any"'))+field('f_ref','설비 · Máquina',inp('f_ref','선택'));
+    field('f_ref','공급사 Lot / 입고서 · Lote proveedor',inp('f_ref','선택 · Opcional'))+`<div class="btns"><button class="b red" type="button" id="go">입고 등록 + 라벨 · Registrar</button></div>`}
+  if(stage==='ISS')h=`<div class="row"><div>${field('f_ref','설비 / 작업지시 · Máquina / OT',inp('f_ref','M-07'))}</div><div>${field('f_qty','불출 수량 · Cantidad (빈칸=전량 · vacío = todo)',inp('f_qty','전량 · Todo','number','inputmode="decimal" step="any"'))}</div></div>`+fifoBox('RM');
+  if(stage==='RTN')h=field('f_qty','반납 수량 · Cantidad devuelta *',inp('f_qty','kg / pcs','number','inputmode="decimal" step="any"'))+field('f_ref','설비 · Máquina',inp('f_ref','선택 · Opcional'));
   if(stage==='PRD'){if(!['FG','SF'].includes(P.f_kind))P.f_kind='FG';
     h=field('f_kind','제품 구분 · Tipo',kindSeg(['FG','SF']))+`<div class="row"><div>${field('f_ppn','품번 · No. de parte *',inp('f_ppn','CASE-01'))}</div><div>${field('f_pname','품명 · Descripción',inp('f_pname','예: 프론트 케이스 LH · Carcasa frontal'))}</div></div>`+
     `<div class="row"><div>${field('f_qty','박스당 수량 · Pzs por caja',inp('f_qty','200','number','inputmode="numeric" min="1"'))}</div><div>${field('f_cnt','박스 수 · Núm. de cajas',inp('f_cnt','1','number','inputmode="numeric" min="1" max="100"'))}</div></div>`+
@@ -373,10 +376,10 @@ function form(){
     `<label>투입 원재료 Lot · Lotes MP usados (아래 스캔창에 스캔)</label><div class="chips" id="links"></div>`+
     `<div class="btns"><button class="b red" type="button" id="go">생산 등록 + 박스 라벨 · Registrar</button></div>`}
   if(stage==='INS'||stage==='IQC'){if(!['OK','NG'].includes(P.f_res))P.f_res='OK';
-    h=field('f_res','판정 · Resultado',`<div class="seg" id="f_res"><button type="button" data-r="OK" aria-pressed="${P.f_res==='OK'}">합격 · OK</button><button type="button" class="ng" data-r="NG" aria-pressed="${P.f_res==='NG'}">불합격 · NG</button></div>`)+field('f_reason','불합격 사유 · Motivo',inp('f_reason',stage==='IQC'?'수분 / 이물 · Humedad':'Sink / Short shot'))}
+    h=field('f_res','판정 · Resultado',`<div class="seg" id="f_res"><button type="button" data-r="OK" aria-pressed="${P.f_res==='OK'}">합격 · OK</button><button type="button" class="ng" data-r="NG" aria-pressed="${P.f_res==='NG'}">불합격 · NG</button></div>`)+field('f_reason','불합격 사유 · Motivo',inp('f_reason',stage==='IQC'?'수분 / 이물 · Humedad / contaminación':'Sink / Short shot'))}
   if(stage==='SHP')h=field('f_ref','고객 / 출하지시 · Cliente / Orden *',inp('f_ref','GM-PO-1234'))+fifoBox('PD');
-  if(stage==='RMA')h=field('f_reason','반품 사유 · Motivo *',inp('f_reason','치수불량 / Dimensional'))+field('f_qty','반품 수량 (빈칸=박스 전량)',inp('f_qty','','number','inputmode="numeric"'));
-  if(stage==='SCR')h=field('f_reason','폐기 사유 · Motivo *',inp('f_reason','오염 / Contaminado'))+field('f_qty','폐기 수량 (빈칸=전량)',inp('f_qty','전량','number','inputmode="decimal" step="any"'));
+  if(stage==='RMA')h=field('f_reason','반품 사유 · Motivo *',inp('f_reason','치수불량 / Dimensional'))+field('f_qty','반품 수량 · Cantidad (빈칸=전량 · vacío = todo)',inp('f_qty','','number','inputmode="numeric"'));
+  if(stage==='SCR')h=field('f_reason','폐기 사유 · Motivo *',inp('f_reason','오염 / Contaminado'))+field('f_qty','폐기 수량 · Cantidad (빈칸=전량 · vacío = todo)',inp('f_qty','전량 · Todo','number','inputmode="decimal" step="any"'));
   $('#stForm').innerHTML=h;
   $$('#stForm input').forEach(i=>i.addEventListener('input',()=>{P[i.id]=i.value;LS.set('q3_params',P);lastT=''}));
   $$('#f_kind button').forEach(b=>b.onclick=()=>{P.f_kind=b.dataset.k;LS.set('q3_params',P);$$('#f_kind button').forEach(x=>x.setAttribute('aria-pressed',x===b))});
@@ -387,11 +390,11 @@ function form(){
 }
 async function fifoShow(){
   const g=$('#fifoGo').dataset.g,tb=$('#tFifo tbody');
-  if(!online()){tb.innerHTML=`<tr><td colspan="5" class="empty">${esc(offMsg('인터넷 연결이 끊겨 있습니다'))}</td></tr>`;return}
-  tb.innerHTML='<tr><td colspan="5" class="empty">불러오는 중…</td></tr>';
+  if(!online()){tb.innerHTML=`<tr><td colspan="5" class="empty">${esc(offMsg('인터넷 연결이 끊겨 있습니다 · Sin internet'))}</td></tr>`;return}
+  tb.innerHTML='<tr><td colspan="5" class="empty">불러오는 중… · Cargando</td></tr>';
   try{const j=await api({action:'fifo',grp:g,pn:$('#fifoPn').value.trim()});
     tb.innerHTML=j.list.length?j.list.map(r=>`<tr><td class="n"><b>${r.n}</b></td><td>${esc(r.id)}</td><td>${pnN(r.pn,r.name)}</td><td class="n">${nf(r.qty)} ${esc(r.unit)}</td><td class="n">${esc(r.created)}</td></tr>`).join(''):'<tr><td colspan="5" class="empty">대상 없음 · Sin lotes</td></tr>'}
-  catch(e){tb.innerHTML=`<tr><td colspan="5" class="empty">조회 실패: ${esc(e.message)}</td></tr>`}
+  catch(e){tb.innerHTML=`<tr><td colspan="5" class="empty">조회 실패 · Error: ${esc(e.message)}</td></tr>`}
 }
 function setStage(k){stage=k;lastT='';LS.set('q3_stage',k);links=[];$('#newLabels').innerHTML='';$('#res').className='card';$('#res').innerHTML='<div class="empty">QR을 스캔하세요 · Escanee</div>';$$('#stages button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.st===k));form();$('#gun').focus()}
 $$('#stages button').forEach(b=>b.onclick=()=>setStage(b.dataset.st));
@@ -402,7 +405,7 @@ let cfg=LS.get('sammqr_cfg',{}),q=LS.get('q3_queue',[]),feed=LS.get('q3_feed',[]
 const online=()=>navigator.onLine&&!!cfg.url;
 const NOCFG='이 단말은 아직 시트 연동이 안 되어 있습니다 → 설정 탭에서 주소·접속 키를 넣거나 설정 QR을 스캔하세요 · Equipo sin configurar: vaya a Ajustes';
 const offMsg=w=>!cfg.url?NOCFG:w;
-function head(){$('#whoTxt').textContent=(cfg.dev||'단말 미설정')+(cfg.who?' · '+cfg.who:'')+(q.length?` · 미전송 ${q.length}건`:'');$('#net').className='dot '+(!cfg.url?'':navigator.onLine?'on':'off')}
+function head(){$('#whoTxt').textContent=(cfg.dev||'단말 미설정 · Sin equipo')+(cfg.who?' · '+cfg.who:'')+(q.length?` · 미전송 ${q.length}건 · pendientes`:'');$('#net').className='dot '+(!cfg.url?'':navigator.onLine?'on':'off')}
 function showCfg(){$('#sUrl').value=cfg.url||'';$('#sTok').value=cfg.tok||'';$('#sDev').value=cfg.dev||'';$('#sWho').value=cfg.who||'';head()}
 const saveCfg=()=>{LS.set('sammqr_cfg',cfg);head()};
 async function api(body){
@@ -416,7 +419,7 @@ async function flush(){
     const got=new Set(j.res.map(r=>r.uid));q=q.filter(x=>!got.has(x.uid));LS.set('q3_queue',q);
     j.res.forEach(r=>{const f=feed.find(x=>x.uid===r.uid);if(f&&!r.dupTx){f.res=r.ok?(r.warn?'warn':'ok'):'no';f.msg=[r.msg,r.warn].filter(Boolean).join(' / ');if(r.lot)f.id=r.lot.id}});
     LS.set('q3_feed',feed);renderFeed();
-    const late=j.res.filter(r=>!r.ok&&!r.dupTx);if(late.length){toast('미전송분 중 차단 '+late.length+'건 — 기록 확인');sound('no')}
+    const late=j.res.filter(r=>!r.ok&&!r.dupTx);if(late.length){toast('미전송분 중 차단 '+late.length+'건 — 기록 확인 · '+late.length+' bloqueados al reenviar: revise');sound('no')}
   }catch(e){}finally{busy=false;head();if(q.length&&online())setTimeout(flush,2000)}
 }
 async function sendNow(t){
@@ -430,12 +433,12 @@ async function sendNow(t){
     q.push(t);LS.set('q3_queue',q);renderFeed();head();return {ok:null,msg:'전송 실패 — 대기열에 보관, 자동 재전송',queued:1}}
 }
 $('#sSave').onclick=async()=>{cfg={...cfg,url:$('#sUrl').value.trim(),tok:$('#sTok').value.trim(),dev:$('#sDev').value.trim(),who:$('#sWho').value.trim()};saveCfg();
-  if(!cfg.url){$('#syncSt').textContent='미설정';return}
-  $('#syncSt').textContent='연결 확인 중…';
-  try{const j=await(await fetch(cfg.url)).json();$('#syncSt').textContent=j.ok?(j.v>=3?`연결됨 · 등록 Lot ${j.lots}건`:'연결됨 — 단, 서버가 구버전(v2)입니다'):'응답 오류';flush()}catch{$('#syncSt').textContent='연결 실패 — 주소 확인'}};
+  if(!cfg.url){$('#syncSt').textContent='미설정 · Sin configurar';return}
+  $('#syncSt').textContent='연결 확인 중… · Verificando';
+  try{const j=await(await fetch(cfg.url)).json();$('#syncSt').textContent=j.ok?(j.v>=3?`연결됨 · Conectado · 등록 Lot ${j.lots}건 · lotes`:'연결됨 — 단, 서버가 구버전(v2)입니다 · Servidor antiguo'):'응답 오류 · Error de respuesta';flush()}catch{$('#syncSt').textContent='연결 실패 — 주소 확인 · Sin conexión: revise la URL'}};
 ['sDev','sWho'].forEach(id=>$('#'+id).addEventListener('change',()=>{cfg[id==='sDev'?'dev':'who']=$('#'+id).value.trim();saveCfg()}));
-$('#sSend').onclick=()=>{flush();toast(q.length?'재전송 중':'미전송 없음')};
-$('#sQr').onclick=()=>{const cv=$('#cfgQr');if(!cfg.url){toast('먼저 주소·키를 저장하세요');return}if(!cv.hidden){cv.hidden=true;return}
+$('#sSend').onclick=()=>{flush();toast(q.length?'재전송 중 · Reenviando':'미전송 없음 · Sin pendientes')};
+$('#sQr').onclick=()=>{const cv=$('#cfgQr');if(!cfg.url){toast('먼저 주소·키를 저장하세요 · Primero guarde URL y clave');return}if(!cv.hidden){cv.hidden=true;return}
   const qq=qrcode(0,'L');qq.addData('SAMMCFG|'+cfg.url+'|'+cfg.tok);qq.make();const n=qq.getModuleCount(),s=Math.floor(360/(n+8)),o=Math.floor((360-s*n)/2),g=cv.getContext('2d');
   g.fillStyle='#fff';g.fillRect(0,0,360,360);g.fillStyle='#000';for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(qq.isDark(r,c))g.fillRect(o+c*s,o+r*s,s,s);cv.hidden=false};
 window.addEventListener('online',()=>{head();flush()});window.addEventListener('offline',head);setInterval(flush,30000);
@@ -449,16 +452,95 @@ function show(r,id){
   const L=r.lot,s=ST[stage];
   const v={ok:'처리 완료 · OK',warn:r.ok===null?'대기 · Pendiente':r.dup?'중복 스캔 · Duplicado':'경고 · Advertencia',no:'차단 · BLOQUEADO'}[k];
   $('#res').className='card '+k;
-  $('#res').innerHTML=`<div class="verdict">${v} — ${esc(s.ko)}</div><div class="big">${esc(L?L.id:id||'')}</div><div class="msg">${esc(r.msg||'')}</div>${r.warn?`<div class="msg" style="color:var(--warn)">${esc(r.warn)}</div>`:''}${r.fifo&&r.fifo.length&&!r.ok?`<div class="msg" style="margin-top:8px">먼저 쓸 것 · Use primero:</div><ol class="fifo">${r.fifo.map(f=>`<li><b>${esc(f.id)}</b> · ${esc(f.created)} · ${nf(f.qty)} ${esc(f.unit)}</li>`).join('')}</ol>`:''}`+
-   (L?`<dl><dt>상태</dt><dd><span class="badge ${esc(L.st)}">${esc(L.st)}</span></dd><dt>품번</dt><dd>${esc(L.pn)} · ${esc(KIND[L.kind]?.[0]||L.kind)}</dd>${L.name?`<dt>품명</dt><dd>${esc(L.name)}</dd>`:''}<dt>창고 / 현장</dt><dd>${esc(L.wh)} / ${esc(L.fl)} ${esc(L.unit)}</dd>${L.link?`<dt>원재료 Lot</dt><dd>${esc(L.link)}</dd>`:''}</dl>`:'');
+  $('#res').innerHTML=`<div class="verdict">${v} — ${esc(s.ko)} · ${esc(s.es)}</div><div class="big">${esc(L?L.id:id||'')}</div><div class="msg">${esc(r.msg||'')}</div>${esLine(r.msg)}${r.warn?`<div class="msg" style="color:var(--warn)">${esc(r.warn)}</div>${esLine(r.warn)}`:''}${r.fifo&&r.fifo.length&&!r.ok?`<div class="msg" style="margin-top:8px">먼저 쓸 것 · Use primero:</div><ol class="fifo">${r.fifo.map(f=>`<li><b>${esc(f.id)}</b> · ${esc(f.created)} · ${nf(f.qty)} ${esc(f.unit)}</li>`).join('')}</ol>`:''}`+
+   (L?`<dl><dt>상태 <i class="es">Estado</i></dt><dd><span class="badge ${esc(L.st)}">${esc(stB(L.st))}</span></dd><dt>품번 <i class="es">No. parte</i></dt><dd>${esc(L.pn)} · ${esc(KIND[L.kind]?.[0]||L.kind)}</dd>${L.name?`<dt>품명 <i class="es">Descripción</i></dt><dd>${esc(L.name)}</dd>`:''}<dt>창고 / 현장 <i class="es">Almacén / piso</i></dt><dd>${esc(L.wh)} / ${esc(L.fl)} ${esc(L.unit)}</dd>${L.link?`<dt>원재료 Lot <i class="es">Lote MP</i></dt><dd>${esc(L.link)}</dd>`:''}</dl>`:'');
   sound(k);
 }
+// 서버·앱 메시지 스페인어 번역 (표시용) — 한국어 원문은 그대로 두고 아래 줄에 스페인어 표시
+const ES_STAT={'가용':'Disponible','보류':'Retenido','검사대기':'Espera insp.','합격':'Aprobado','출하':'Embarcado','폐기':'Desechado','소진':'Agotado'};
+const ES_LOT=s=>s.replace(/먼저 입고된 Lot/g,'lote(s) más antiguo(s)').replace(/먼저 생산된 박스/g,'caja(s) más antigua(s)').replace(/(\d+)건/g,'$1');
+const ES_RX=[
+ [/^(.*) — 처리하지 않음 \(재고 변화 없음\)$/,(m,a)=>esMsg(a)+' — no se procesó (sin cambio de inventario)'],
+ [/^30초 안에 같은 ID를 이 단계에서 다시 찍었습니다$/,'Mismo ID escaneado hace menos de 30 s en esta etapa'],
+ [/^이미 IQC 합격된 Lot$/,'Lote ya aprobado en IQC'],[/^이미 보류된 Lot$/,'Lote ya retenido'],
+ [/^이미 검사 합격된 박스$/,'Caja ya aprobada'],[/^이미 보류된 박스$/,'Caja ya retenida'],
+ [/^원재료 구분\(Resin\/Component\)을 선택하세요$/,'Elija el tipo de MP (Resin/Component)'],
+ [/^제품 구분\(완제품\/반제품\)을 선택하세요$/,'Elija el tipo de producto (terminado/semi)'],
+ [/^품번을 입력하세요$/,'Escriba el número de parte'],[/^수량을 입력하세요$/,'Escriba la cantidad'],
+ [/^품번과 수량을 입력하세요$/,'Escriba número de parte y cantidad'],
+ [/^이미 등록된 ID입니다: (.*)$/,'ID ya registrado: $1'],
+ [/^등록되지 않은 원재료 Lot: (.*)$/,'Lote de MP no registrado: $1'],
+ [/^불출 기록이 없는 원재료 Lot: (.*)$/,'Lote de MP sin salida registrada: $1'],
+ [/^투입 원재료 Lot이 연결되지 않았습니다 \(추적 불가\)$/,'No se vinculó lote de MP (sin trazabilidad)'],
+ [/^입고 등록 · IQC 대기.*$/,'Recibo registrado · espera IQC (inspeccione antes de surtir)'],
+ [/^생산 등록 · 검사대기$/,'Producción registrada · espera inspección'],
+ [/^(\d+)건 등록 · (.*)$/,'Registrados: $1 · $2'],
+ [/^ID가 없습니다$/,'Falta el ID'],
+ [/^등록되지 않은 ID입니다.*$/,'ID no registrado (registre recibo/producción primero)'],
+ [/^원재료 Lot이 아닙니다 \(제품은.*$/,'No es lote de MP (producto: use ⑥ Inspección PT)'],
+ [/^원재료 Lot이 아닙니다$/,'No es lote de MP'],[/^원재료 Lot QR이 아닙니다$/,'No es QR de lote de MP'],
+ [/^폐기된 Lot$/,'Lote desechado'],[/^창고 잔량이 없는 Lot$/,'Lote sin existencia en almacén'],
+ [/^불합격 사유를 (먼저 )?입력하세요$/,'Escriba el motivo del rechazo'],
+ [/^재검사 합격 · 보류 해제 → 가용$/,'Reinspección OK · liberado → disponible'],
+ [/^IQC 합격 · 가용$/,'IQC aprobado · disponible'],[/^IQC 불합격 → 보류$/,'IQC rechazado → retenido'],
+ [/^IQC 미완료 — 불출 금지.*$/,'Sin IQC — prohibido surtir (inspeccione primero)'],
+ [/^보류 Lot — 불출 금지$/,'Lote retenido — prohibido surtir'],
+ [/^창고 잔량이 없습니다$/,'Sin existencia en almacén'],[/^불출 수량 오류$/,'Cantidad de salida inválida'],
+ [/^창고 잔량\((.*)\) 초과$/,'Excede la existencia en almacén ($1)'],
+ [/^불출 (.+?) · 창고 잔량 (.+)$/,'Salida $1 · queda en almacén $2'],
+ [/^반납 수량을 (먼저 )?입력하세요$/,'Escriba la cantidad a devolver'],
+ [/^현장 수량\((.*)\) 초과.*$/,'Excede la cantidad en piso ($1) — no puede devolver más de lo surtido'],
+ [/^반납 (.+?) · 창고 잔량 (.+)$/,'Devolución $1 · en almacén $2'],
+ [/^이미 출하된 박스$/,'Caja ya embarcada'],
+ [/^원재료는 ② 원재료 검사 단계에서 처리하세요$/,'Para MP use la etapa ② Inspección MP'],
+ [/^검사할 수 없는 상태: (.*)$/,(m,a)=>'No se puede inspeccionar en estado: '+(ES_STAT[a]||a)],
+ [/^검사 합격$/,'Inspección aprobada'],[/^불합격 → 보류$/,'Rechazado → retenido'],
+ [/^제품 박스가 아닙니다$/,'No es caja de producto'],
+ [/^미검사 박스 — 출하 금지$/,'Caja sin inspección — prohibido embarcar'],
+ [/^보류 박스 — 출하 금지$/,'Caja retenida — prohibido embarcar'],
+ [/^출하할 수 없는 상태: (.*)$/,(m,a)=>'No se puede embarcar en estado: '+(ES_STAT[a]||a)],
+ [/^출하 등록$/,'Embarque registrado'],
+ [/^출하 기록이 없는 박스: (.*)$/,(m,a)=>'Caja sin embarque registrado: '+(ES_STAT[a]||a)],
+ [/^반품 사유를 입력하세요$/,'Escriba el motivo de la devolución'],
+ [/^반품 입고 → 보류$/,'Devolución recibida → retenido'],
+ [/^출하된 박스는 반품 처리 후 폐기$/,'Caja embarcada: registre la devolución antes de desechar'],
+ [/^이미 폐기됨$/,'Ya desechado'],[/^폐기 사유를 입력하세요$/,'Escriba el motivo del desecho'],
+ [/^폐기 수량 오류 \(창고 잔량 (.*)\)$/,'Cantidad de desecho inválida (en almacén $1)'],
+ [/^폐기 (.+?) · 잔량 (.+)$/,'Desecho $1 · queda $2'],[/^폐기 (.+)$/,'Desecho $1'],
+ [/^알 수 없는 단계$/,'Etapa desconocida'],
+ [/^FIFO 위반 — (먼저 \S+ \S+) (\d+)건: (.*) \(부득이하면 FIFO 예외 사유 입력\)$/,(m,a,n,ids)=>`FIFO: hay ${n} ${ES_LOT(a)}: ${ids} (si no se puede, escriba Excepción FIFO)`],
+ [/^FIFO 예외(?: \((.*)\))? — (먼저 \S+ \S+) (\d+)건: (.*)$/,(m,r,a,n,ids)=>`Excepción FIFO${r?' ('+r+')':''} — ${n} ${ES_LOT(a)}: ${ids}`],
+ [/^입고는 위 입력란 작성 후 "입고 등록"을 누르세요$/,'Para el recibo llene los datos y presione "Registrar"'],
+ [/^위치\/팔레트 QR은 이 단계에서 처리하지 않습니다$/,'QR de ubicación/tarima no aplica en esta etapa'],
+ [/^고객 \/ 출하지시를 먼저 입력하세요$/,'Primero escriba cliente / orden'],
+ [/^사유를 먼저 입력하세요$/,'Primero escriba el motivo'],
+ [/^서버 오류: (.*)$/,'Error del servidor: $1'],
+ [/^오프라인 — 연결되면 자동 전송·판정$/,'Sin conexión — se enviará y evaluará al reconectar'],
+ [/^전송 실패 — 대기열에 보관, 자동 재전송$/,'Falló el envío — guardado, se reenviará solo'],
+ [/^접속 키 오류.*$/,'Error de clave de acceso — revise Ajustes'],
+ [/^관리자 비밀번호가 틀립니다$/,'Contraseña de administrador incorrecta'],
+ [/^삭제 사유를 입력하세요$/,'Escriba el motivo del borrado'],[/^삭제할 Lot이 없습니다$/,'No hay lotes para borrar'],
+ [/^Lot (\d+)건 · 거래기록 (\d+)행 삭제.*$/,'Borrados: $1 lote(s) · $2 registro(s) (guardados en 삭제기록)'],
+ [/^이 원재료로 만든 박스 (\d+)건이 있습니다: (.*)$/,'Hay $1 caja(s) hechas con este material: $2'],
+];
+function esMsg(m){m=String(m||'').trim();if(!m||!/[가-힣]/.test(m)||/ · [A-ZÁÉÍÓÚ]?[a-záéíóúñ]{3,}/.test(m))return '';
+  for(const [rx,to] of ES_RX){if(rx.test(m))return m.replace(rx,to)}
+  const parts=m.split(' / ');if(parts.length>1){const t=parts.map(esMsg);if(t.every(Boolean))return t.join(' / ')}
+  return ''}
+const esLine=m=>{const t=esMsg(m);return t?`<div class="msg es2">${esc(t)}</div>`:''};
+const stB=s=>s+(ES_STAT[s]?' · '+ES_STAT[s]:'');
+
+const SNES=Object.fromEntries(Object.values(ST).map(x=>[x.ko,x.es]));
+const stEs=k=>SNES[k]?`<i class="es">${esc(SNES[k])}</i>`:'';
+const resB=r=>({'경고':'경고 · Aviso','차단':'차단 · Bloq.'}[r]||r);
+const arN=a=>([...AR,...AR2].find(z=>z[0]===a)||[0,a])[1];
+const arEs=a=>{const x=[...AR,...AR2].find(z=>z[0]===a);return x?`<i class="es">${esc(x[1])}</i>`:''};
 const SN=Object.fromEntries(Object.entries(ST).map(([k,s])=>[k,s.ko]));
 function renderFeed(){
-  $('#qn').textContent=q.length?`(미전송 ${q.length})`:'';
-  $('#feed tbody').innerHTML=feed.length?feed.slice(0,60).map(f=>`<tr><td class="n">${esc(f.at.slice(11,16))}</td><td>${esc(SN[f.stage]||f.stage)}</td><td>${esc(f.id)}</td><td class="n">${esc(f.qty)}</td><td><span class="r-${f.res}">${{ok:'OK',warn:'경고',no:'차단',q:'대기'}[f.res]||''}</span> ${esc(f.msg)}</td></tr>`).join(''):'<tr><td colspan="5" class="empty">기록 없음 · Sin registros</td></tr>';
+  $('#qn').textContent=q.length?`(미전송 · pendientes ${q.length})`:'';
+  $('#feed tbody').innerHTML=feed.length?feed.slice(0,60).map(f=>`<tr><td class="n">${esc(f.at.slice(11,16))}</td><td>${esc(SN[f.stage]||f.stage)}${stEs(SN[f.stage]||f.stage)}</td><td>${esc(f.id)}</td><td class="n">${esc(f.qty)}</td><td><span class="r-${f.res}">${{ok:'OK',warn:'경고 · Aviso',no:'차단 · Bloq.',q:'대기 · Pend.'}[f.res]||''}</span> ${esc(f.msg)}${esLine(f.msg)}</td></tr>`).join(''):'<tr><td colspan="5" class="empty">기록 없음 · Sin registros</td></tr>';
 }
-function renderTot(){const t=sess[stage];$('#tot').innerHTML=t?`<span><b>${t.n}</b>처리 건수</span><span><b>${t.qty}</b>수량 합계</span><span><b>${t.no}</b>차단</span><button class="b alt" type="button" id="totClr" style="min-height:36px;padding:6px 12px">집계 초기화</button>`:'';if($('#totClr'))$('#totClr').onclick=()=>{delete sess[stage];renderTot()}}
+function renderTot(){const t=sess[stage];$('#tot').innerHTML=t?`<span><b>${t.n}</b>처리 건수 · Procesados</span><span><b>${t.qty}</b>수량 합계 · Cantidad</span><span><b>${t.no}</b>차단 · Bloqueados</span><button class="b alt" type="button" id="totClr" style="min-height:36px;padding:6px 12px">집계 초기화 · Reiniciar</button>`:'';if($('#totClr'))$('#totClr').onclick=()=>{delete sess[stage];renderTot()}}
 function tally(r,qty){const t=sess[stage]=sess[stage]||{n:0,qty:0,no:0};if(r.ok){t.n++;t.qty=Math.round((t.qty+(Number(qty)||0))*1000)/1000}else if(r.ok===false)t.no++;renderTot()}
 
 /* ---------------- scanning ---------------- */
@@ -466,7 +548,7 @@ function parseCode(t){t=t.trim();const p=t.split('|');if(p[0]==='SAMM'&&p.length
 let lastT='',lastAt=0;
 function route(t,src){
   t=String(t||'').trim();if(!t)return;
-  if(t.startsWith('SAMMCFG|')){const p=t.split('|');cfg={...cfg,url:p[1]||'',tok:p[2]||''};saveCfg();showCfg();toast('시트 연동 설정 완료 — 설정 탭에서 단말 이름 입력');sound('ok');return}
+  if(t.startsWith('SAMMCFG|')){const p=t.split('|');cfg={...cfg,url:p[1]||'',tok:p[2]||''};saveCfg();showCfg();toast('시트 연동 설정 완료 — 설정 탭에서 단말 이름 입력 · Conectado: ponga el nombre del equipo en Ajustes');sound('ok');return}
   const now=Date.now();if(t===lastT&&now-lastAt<(src==='cam'?4000:800))return;lastT=t;lastAt=now;
   if(!$('#v-sum').hidden||!$('#v-mov').hidden)tab('find');
   if(!$('#v-find').hidden){$('#findIn').value=parseCode(t).id;find();return}
@@ -478,13 +560,13 @@ async function work(c){
   const id=c.id;
   if(stage==='PRD'){ // 생산: 스캔 = 투입 원재료 연결
     if(c.type&&c.type!=='RM'){show({ok:false,msg:'원재료 Lot QR이 아닙니다'},id);return}
-    if(links.includes(id)){toast('이미 추가됨');return}
-    links.push(id);drawLinks();sound('ok');toast('투입 Lot 추가: '+id);return}
+    if(links.includes(id)){toast('이미 추가됨 · Ya agregado');return}
+    links.push(id);drawLinks();sound('ok');toast('투입 Lot 추가 · Lote agregado: '+id);return}
   if(stage==='RCV'){show({ok:false,msg:'입고는 위 입력란 작성 후 "입고 등록"을 누르세요'},id);return}
   if(c.type==='LOC'||c.type==='PLT'){show({ok:false,msg:'위치/팔레트 QR은 이 단계에서 처리하지 않습니다'},id);return}
   const qv=P.f_qty,dk=stage+'|'+id+'|'+(['ISS','RTN','SCR','RMA'].includes(stage)?(qv||''):''),now=Date.now();
   if(recentScan[dk]&&now-recentScan[dk]<30000){show({ok:true,dup:true,msg:'중복 스캔 · Duplicado',warn:'30초 안에 같은 ID를 이 단계에서 다시 찍었습니다 — 처리하지 않음 (재고 변화 없음)'},id);return}
-  if(!cfg.dev)toast('설정 탭에서 단말 이름을 먼저 정해 주세요 (기록에 단말이 비어 남음)');
+  if(!cfg.dev)toast('설정 탭에서 단말 이름을 먼저 정해 주세요 · Ponga el nombre del equipo en Ajustes');
   const t={stage,id};
   if(stage==='ISS'){t.ref=P.f_ref||'';if(qv)t.qty=+qv;if(P.f_fifo)t.fifoReason=P.f_fifo}
   if(stage==='RTN'){if(!qv){show({ok:false,msg:'반납 수량을 먼저 입력하세요'},id);return}t.qty=+qv;t.ref=P.f_ref||''}
@@ -504,7 +586,7 @@ async function create(){
   const pn=(S==='PRD'?P.f_ppn:P.f_pn)||'',nm=(S==='PRD'?P.f_pname:P.f_name)||'';
   if(!pn||!(qty>0)){show({ok:false,msg:'품번과 수량을 입력하세요'});return}
   const rows=Array.from({length:n},()=>({uid:uidGen(),at:nowStr(),who:cfg.who||'',stage:S,kind:P.f_kind,pn,name:nm,qty,ref:P.f_ref||'',links:S==='PRD'?[...links]:undefined}));
-  btn.disabled=true;btn.textContent='발행 중…';
+  btn.disabled=true;btn.textContent='발행 중… · Emitiendo';
   try{const j=await api({action:'tx',rows});
     const ok=j.res.filter(r=>r.ok),bad=j.res.filter(r=>!r.ok);
     j.res.forEach((r,i)=>{feed.unshift({uid:rows[i].uid,at:rows[i].at,stage:S,id:r.lot?.id||'',qty,res:r.ok?(r.warn?'warn':'ok'):'no',msg:[r.msg,r.warn].filter(Boolean).join(' / ')})});LS.set('q3_feed',feed);renderFeed();
@@ -521,30 +603,30 @@ $('#gun').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();
 let stream=null,raf=0,wl=null;
 async function camOn(){
   if(stream)return camOff();
-  try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment',width:{ideal:1280}}})}catch{toast('카메라를 쓸 수 없습니다 — "사진" 버튼을 쓰세요');return}
+  try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment',width:{ideal:1280}}})}catch{toast('카메라를 쓸 수 없습니다 — "사진" 버튼을 쓰세요 · Cámara no disponible: use "Foto"');return}
   const v=$('#cam video');v.srcObject=stream;$('#cam').classList.add('on');await v.play().catch(()=>{});
   try{wl=await navigator.wakeLock?.request('screen')}catch{}
   const c=document.createElement('canvas'),g=c.getContext('2d',{willReadFrequently:true});let last=0;
   const tick=t=>{raf=requestAnimationFrame(tick);if(t-last<130||v.readyState<2)return;last=t;const k=Math.min(1,720/v.videoWidth);c.width=v.videoWidth*k|0;c.height=v.videoHeight*k|0;g.drawImage(v,0,0,c.width,c.height);
-    const r=jsQR(g.getImageData(0,0,c.width,c.height).data,c.width,c.height,{inversionAttempts:'dontInvert'});if(r){$('#camMsg').textContent='읽음: '+parseCode(r.data).id;route(r.data,'cam')}};
+    const r=jsQR(g.getImageData(0,0,c.width,c.height).data,c.width,c.height,{inversionAttempts:'dontInvert'});if(r){$('#camMsg').textContent='읽음 · Leído: '+parseCode(r.data).id;route(r.data,'cam')}};
   raf=requestAnimationFrame(tick);
 }
 function camOff(){if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}cancelAnimationFrame(raf);$('#cam').classList.remove('on');try{wl&&wl.release()}catch{}wl=null}
 $$('[data-cam]').forEach(b=>b.onclick=camOn);$('#camStop').onclick=camOff;
-$('#photo').onchange=e=>{const f=e.target.files[0];if(!f)return;const img=new Image();img.onload=()=>{let ok=false;for(const max of[1400,900,600]){const k=Math.min(1,max/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=img.width*k|0;c.height=img.height*k|0;const g=c.getContext('2d');g.drawImage(img,0,0,c.width,c.height);const r=jsQR(g.getImageData(0,0,c.width,c.height).data,c.width,c.height,{inversionAttempts:'attemptBoth'});if(r){lastT='';route(r.data,'photo');ok=true;break}}if(!ok)toast('QR을 찾지 못함 — 더 가까이, 밝게');URL.revokeObjectURL(img.src)};img.src=URL.createObjectURL(f);e.target.value=''};
+$('#photo').onchange=e=>{const f=e.target.files[0];if(!f)return;const img=new Image();img.onload=()=>{let ok=false;for(const max of[1400,900,600]){const k=Math.min(1,max/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=img.width*k|0;c.height=img.height*k|0;const g=c.getContext('2d');g.drawImage(img,0,0,c.width,c.height);const r=jsQR(g.getImageData(0,0,c.width,c.height).data,c.width,c.height,{inversionAttempts:'attemptBoth'});if(r){lastT='';route(r.data,'photo');ok=true;break}}if(!ok)toast('QR을 찾지 못함 — 더 가까이, 밝게 · No se encontró QR: acérquese, más luz');URL.revokeObjectURL(img.src)};img.src=URL.createObjectURL(f);e.target.value=''};
 
 /* ---------------- lookup ---------------- */
 async function find(){
   const id=$('#findIn').value.trim();if(!id)return;
   if(!online()){$('#findCard').innerHTML='<div class="card no"><div class="msg">'+esc(offMsg('인터넷 연결이 끊겨 있습니다 · Sin internet'))+'</div></div>';return}
-  $('#findCard').innerHTML='<div class="card"><div class="verdict">조회 중…</div></div>';
+  $('#findCard').innerHTML='<div class="card"><div class="verdict">조회 중… · Buscando</div></div>';
   try{const j=await api({action:'lookup',id});const L=j.lot;
-    if(!L){$('#findCard').innerHTML=`<div class="card no"><div class="verdict">미등록</div><div class="big">${esc(id)}</div><div class="msg">등록되지 않은 ID입니다</div></div>`}
-    else $('#findCard').innerHTML=`<div class="card"><div class="verdict">${esc(KIND[L.kind]?.[0]||L.kind)}</div><div class="big">${esc(L.id)}</div><dl><dt>상태</dt><dd><span class="badge ${esc(L.st)}">${esc(L.st)}</span></dd><dt>품번</dt><dd>${esc(L.pn)}</dd>${L.name?`<dt>품명</dt><dd>${esc(L.name)}</dd>`:''}<dt>최초 수량</dt><dd>${esc(L.init)} ${esc(L.unit)}</dd><dt>창고 / 현장</dt><dd>${esc(L.wh)} / ${esc(L.fl)} ${esc(L.unit)}</dd>${L.link?`<dt>원재료 Lot</dt><dd>${esc(L.link)}</dd>`:''}${L.note?`<dt>비고</dt><dd>${esc(L.note)}</dd>`:''}</dl><div class="btns"><button class="b alt" type="button" id="rePrint">라벨 재발행</button></div></div>`;
+    if(!L){$('#findCard').innerHTML=`<div class="card no"><div class="verdict">미등록 · No registrado</div><div class="big">${esc(id)}</div><div class="msg">등록되지 않은 ID입니다 · ID no registrado</div></div>`}
+    else $('#findCard').innerHTML=`<div class="card"><div class="verdict">${esc(KIND[L.kind]?.[0]||L.kind)}</div><div class="big">${esc(L.id)}</div><dl><dt>상태 <i class="es">Estado</i></dt><dd><span class="badge ${esc(L.st)}">${esc(stB(L.st))}</span></dd><dt>품번 <i class="es">No. parte</i></dt><dd>${esc(L.pn)}</dd>${L.name?`<dt>품명 <i class="es">Descripción</i></dt><dd>${esc(L.name)}</dd>`:''}<dt>최초 수량 <i class="es">Cant. inicial</i></dt><dd>${esc(L.init)} ${esc(L.unit)}</dd><dt>창고 / 현장 <i class="es">Almacén / piso</i></dt><dd>${esc(L.wh)} / ${esc(L.fl)} ${esc(L.unit)}</dd>${L.link?`<dt>원재료 Lot <i class="es">Lote MP</i></dt><dd>${esc(L.link)}</dd>`:''}${L.note?`<dt>비고 <i class="es">Nota</i></dt><dd>${esc(L.note)}</dd>`:''}</dl><div class="btns"><button class="b alt" type="button" id="rePrint">라벨 재발행</button></div></div>`;
     if(L)$('#rePrint').onclick=()=>printLabels([labOf(L)]);
-    $('#hist tbody').innerHTML=j.hist.length?j.hist.map(h=>`<tr><td class="n">${esc(String(h.at).slice(5,16))}</td><td>${esc(h.stage)}</td><td>${esc(h.id)}</td><td class="n">${esc(h.qty)} ${esc(h.unit)}</td><td>${esc(h.ref)}</td><td><span class="${h.res==='OK'?'r-ok':h.res==='경고'?'r-warn':'r-no'}">${esc(h.res)}</span> ${esc(h.msg)}</td></tr>`).join(''):'<tr><td colspan="6" class="empty">이력 없음</td></tr>';
-    $('#kids').innerHTML=j.children.length?`<h3 style="margin-top:16px">이 원재료가 투입된 박스 (${j.children.length})</h3><div class="chips">${j.children.map(c=>`<span class="chip" style="padding-right:12px">${esc(c.id)} · ${esc(c.pn)} · ${esc(c.st)}</span>`).join('')}</div>`:'';
-  }catch(e){$('#findCard').innerHTML=`<div class="card no"><div class="msg">조회 실패: ${esc(e.message)}</div></div>`}
+    $('#hist tbody').innerHTML=j.hist.length?j.hist.map(h=>`<tr><td class="n">${esc(String(h.at).slice(5,16))}</td><td>${esc(h.stage)}${stEs(h.stage)}</td><td>${esc(h.id)}</td><td class="n">${esc(h.qty)} ${esc(h.unit)}</td><td>${esc(h.ref)}</td><td><span class="${h.res==='OK'?'r-ok':h.res==='경고'?'r-warn':'r-no'}">${esc(resB(h.res))}</span> ${esc(h.msg)}${esLine(h.msg)}</td></tr>`).join(''):'<tr><td colspan="6" class="empty">이력 없음 · Sin historial</td></tr>';
+    $('#kids').innerHTML=j.children.length?`<h3 style="margin-top:16px">이 원재료가 투입된 박스 · Cajas con este material (${j.children.length})</h3><div class="chips">${j.children.map(c=>`<span class="chip" style="padding-right:12px">${esc(c.id)} · ${esc(c.pn)} · ${esc(stB(c.st))}</span>`).join('')}</div>`:'';
+  }catch(e){$('#findCard').innerHTML=`<div class="card no"><div class="msg">조회 실패 · Error: ${esc(e.message)}</div></div>`}
 }
 $('#findBtn').onclick=find;$('#findIn').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();route(e.target.value,'gun')}});
 
@@ -589,9 +671,9 @@ function plan(p){
   return{page:nm,margin:mg+'mm',rot,cols:q.c,rows:q.r,per:q.c*q.r,w:rot?h:w,h:rot?w:h,gap:gp+'mm',cut:1};
 }
 function pszInfo(){const z=lsize(),p=$('#psz').value,P2=plan(p);
-  $('#pszInfo').textContent=p==='roll'?`라벨 ${z.w}×${z.h}mm를 1장씩 인쇄 — 프린터 용지도 ${z.w}×${z.h}mm로 맞추세요`:P2.per?`${PAPER[p][0]==='A4'?'A4':'Letter'} 한 장에 ${P2.per}개 (${P2.cols}열×${P2.rows}행${P2.rot?', 90° 회전':''}) · ${z.w}×${z.h}mm`:`라벨(${z.w}×${z.h}mm)이 용지보다 커서 이 용지로는 인쇄할 수 없습니다`}
+  $('#pszInfo').textContent=p==='roll'?`라벨 ${z.w}×${z.h}mm를 1장씩 인쇄 — 프린터 용지도 ${z.w}×${z.h}mm로 맞추세요 · Una por hoja: ajuste el papel a ${z.w}×${z.h} mm`:P2.per?`${PAPER[p][0]==='A4'?'A4':'Letter'} 한 장에 ${P2.per}개 · ${P2.per} por hoja (${P2.cols}×${P2.rows}${P2.rot?', 90°':''}) · ${z.w}×${z.h}mm`:`라벨(${z.w}×${z.h}mm)이 용지보다 커서 인쇄할 수 없습니다 · La etiqueta es más grande que el papel`}
 function lszUI(){const z=lsize(),k=z.w+'x'+z.h;$('#lsz').value=[...$('#lsz').options].some(o=>o.value===k)?k:'custom';$('#lw').value=z.w;$('#lh').value=z.h;pszInfo()}
-function setLsize(w,h){w=Math.round(+w);h=Math.round(+h);if(!(w>=LSZ_MIN&&w<=LSZ_MAX&&h>=LSZ_MIN&&h<=LSZ_MAX)){toast(`라벨 크기는 ${LSZ_MIN}~${LSZ_MAX}mm`);lszUI();return}
+function setLsize(w,h){w=Math.round(+w);h=Math.round(+h);if(!(w>=LSZ_MIN&&w<=LSZ_MAX&&h>=LSZ_MIN&&h<=LSZ_MAX)){toast(`라벨 크기는 ${LSZ_MIN}~${LSZ_MAX}mm · Tamaño ${LSZ_MIN}–${LSZ_MAX} mm`);lszUI();return}
   LS.set('sammqr_lsz',{w,h});lszUI();const c=$('#label');c.width=w*10;c.height=h*10;
   if(manual.length){drawLabel(c,manual[0]);const sh=$('#lsheet');if(sh.children.length){sh.innerHTML='';manual.slice(0,24).forEach(l=>sh.appendChild(canvasOf(l)))}}}
 $('#lsz').onchange=()=>{const v=$('#lsz').value;if(v==='custom'){$('#lw').focus();return}const [w,h]=v.split('x');setLsize(w,h)};
@@ -601,7 +683,7 @@ $('#psz').onchange=()=>{LS.set('sammqr_psz',$('#psz').value);pszInfo()};
 {const z=lsize();$('#label').width=z.w*10;$('#label').height=z.h*10}
 lszUI();
 async function printLabels(labs){
-  const P2=plan($('#psz').value);if(!P2.per){toast('라벨이 용지보다 큽니다 — 설정에서 용지/크기 확인');return}
+  const P2=plan($('#psz').value);if(!P2.per){toast('라벨이 용지보다 큽니다 — 설정에서 용지/크기 확인 · Etiqueta más grande que el papel: revise Ajustes');return}
   $('#pageSize').textContent=`@page{size:${P2.page};margin:${P2.margin}}`;
   const imgs=labs.map(l=>{const c=canvasOf(l);return(P2.rot?rotC(c):c).toDataURL('image/png')});let html='';
   for(let i=0;i<imgs.length;i+=P2.per)html+=`<div class="pg" style="grid-template-columns:repeat(${P2.cols},${P2.w}mm);gap:${P2.gap||0}">`+imgs.slice(i,i+P2.per).map(u=>`<img src="${u}" style="width:${P2.w}mm;height:${P2.h}mm;box-sizing:border-box${P2.cut?';outline:0.2mm dashed #aaa':''}" alt="">`).join('')+'</div>';
@@ -610,7 +692,7 @@ async function printLabels(labs){
 function newLabelsUI(labs){
   const w=$('#newLabels');w.innerHTML=`<h3 style="margin-top:18px">발행된 라벨 ${labs.length}장 · Etiquetas</h3><div class="btns" style="margin-top:8px"><button class="b red" type="button" id="nlPrint">라벨 인쇄 · Imprimir</button></div><div class="labels"></div>`;
   const box=w.querySelector('.labels');labs.slice(0,12).forEach(l=>box.appendChild(canvasOf(l)));
-  if(labs.length>12)box.insertAdjacentHTML('beforeend',`<p class="hint">외 ${labs.length-12}장</p>`);
+  if(labs.length>12)box.insertAdjacentHTML('beforeend',`<p class="hint">외 ${labs.length-12}장 · y ${labs.length-12} más</p>`);
   $('#nlPrint').onclick=()=>printLabels(labs);
 }
 /* manual labels */
@@ -619,8 +701,8 @@ let manual=[];
 function genManual(){const n=Math.max(1,Math.min(200,+$('#lcnt').value||1)),base=$('#lid').value.trim()||'A-01-01';manual=Array.from({length:n},(_,k)=>({ty:$('#lty').value,id:bump(base,k),date:today()}));drawLabel($('#label'),manual[0]);const sh=$('#lsheet');sh.innerHTML='';if(n>1)manual.slice(0,24).forEach(l=>sh.appendChild(canvasOf(l)))}
 $('#lf').onsubmit=e=>{e.preventDefault();genManual()};$('#lty').onchange=()=>{$('#lid').value=$('#lty').value==='LOC'?'A-01-01':'PLT-'+today().replaceAll('-','')+'-01';genManual()};
 $('#lprint').onclick=()=>{if(!manual.length)genManual();printLabels(manual)};
-$('#reBtn').onclick=async()=>{const id=$('#reId').value.trim();if(!id)return;if(!online()){toast(offMsg('인터넷 연결이 끊겨 있습니다'));return}
-  try{const j=await api({action:'lookup',id});if(!j.lot){toast('미등록 ID');return}const l=labOf(j.lot);drawLabel($('#label'),l);manual=[l];$('#lsheet').innerHTML='';toast('미리보기 완료 — 인쇄를 누르세요')}catch(e){toast('조회 실패')}};
+$('#reBtn').onclick=async()=>{const id=$('#reId').value.trim();if(!id)return;if(!online()){toast(offMsg('인터넷 연결이 끊겨 있습니다 · Sin internet'));return}
+  try{const j=await api({action:'lookup',id});if(!j.lot){toast('미등록 ID · No registrado');return}const l=labOf(j.lot);drawLabel($('#label'),l);manual=[l];$('#lsheet').innerHTML='';toast('미리보기 완료 — 인쇄를 누르세요 · Listo: presione Imprimir')}catch(e){toast('조회 실패 · Error')}};
 
 /* ---------------- summary (all devices) ---------------- */
 let sumDays=LS.get('q3_sumdays',1),sumT=0,recAll=false,lastSum=null;
@@ -633,20 +715,20 @@ $('#sumRe').onclick=()=>loadSum();
 async function loadSum(){
   if(!online()){$('#sumAt').textContent=offMsg('인터넷 연결이 끊겨 있습니다 · Sin internet');return}
   $('#sumAt').textContent='불러오는 중… · Cargando';
-  try{const j=await api({action:'summary',days:sumDays});renderSum(j)}catch(e){$('#sumAt').textContent='불러오기 실패: '+e.message+(/action|알 수 없는/.test(e.message)?' (서버 업데이트 필요)':'')}
+  try{const j=await api({action:'summary',days:sumDays});renderSum(j)}catch(e){$('#sumAt').textContent='불러오기 실패 · Error: '+e.message+(/action|알 수 없는/.test(e.message)?' (서버 업데이트 필요)':'')}
 }
 function renderSum(j){lastSum=j;
-  $('#sumAt').textContent=`${j.days===1?'오늘':j.from+' 이후'} · 기준 ${j.at} · 등록 Lot/박스 ${j.lots}건 · 모든 단말`;
-  $('#kpi').innerHTML=Object.entries(ST).map(([k,s])=>{const x=j.byStage[k]||{n:0,qty:{},no:0};return `<div class="kpi"><div class="k1">${s.n} ${s.ko}</div><div class="k2">${x.n}</div><div class="k3">${qtyTxt(x.qty)}${x.no?` · <b>차단 ${x.no}</b>`:''}</div></div>`}).join('');
-  const grp=g=>Object.entries(j.st).filter(([k])=>k.startsWith(g+'|')).map(([k,v])=>`${esc(k.split('|')[1])} <b>${v}</b>`).join(' · ')||'없음';
-  $('#stl').innerHTML=`<p class="stline">원재료 Lot 상태: ${grp('RM')}</p><p class="stline">제품 박스 상태: ${grp('PD')}</p>`;
+  $('#sumAt').textContent=`${j.days===1?'오늘 · Hoy':j.from+' 이후 · desde '+j.from} · 기준 · corte ${j.at} · 등록 Lot/박스 ${j.lots}건 · lotes/cajas · 모든 단말 · todos los equipos`;
+  $('#kpi').innerHTML=Object.entries(ST).map(([k,s])=>{const x=j.byStage[k]||{n:0,qty:{},no:0};return `<div class="kpi"><div class="k1">${s.n} ${s.ko}<i class="es">${s.es}</i></div><div class="k2">${x.n}</div><div class="k3">${qtyTxt(x.qty)}${x.no?` · <b>차단 · Bloq. ${x.no}</b>`:''}</div></div>`}).join('');
+  const grp=g=>Object.entries(j.st).filter(([k])=>k.startsWith(g+'|')).map(([k,v])=>`${esc(stB(k.split('|')[1]))} <b>${v}</b>`).join(' · ')||'없음 · Ninguno';
+  $('#stl').innerHTML=`<p class="stline">원재료 Lot 상태 · Estado lotes MP: ${grp('RM')}</p><p class="stline">제품 박스 상태 · Estado cajas PT: ${grp('PD')}</p>`;
   $('#holdN').textContent=`(${j.holds.length})`;
-  $('#tHold tbody').innerHTML=j.holds.length?j.holds.map(h=>`<tr><td>${idLink(h.id)}</td><td>${pnN(h.pn,h.name)}</td><td class="n">${nf(h.qty)} ${esc(h.unit)}</td><td>${esc(h.note)}</td><td>${esc(h.last)}</td></tr>`).join(''):'<tr><td colspan="5" class="empty">보류 없음 · Sin retenidos</td></tr>';
-  $('#tRm tbody').innerHTML=j.rm.length?j.rm.map(r=>`<tr><td>${pnN(r.pn,r.name)}</td><td>${esc(KIND[r.kind]?.[0]||r.kind)}</td><td class="n">${nf(r.wh)} ${esc(r.unit)}</td><td class="n">${r.iqc?`<span class="r-warn">${nf(r.iqc)}</span>`:''}</td><td class="n">${nf(r.fl)} ${esc(r.unit)}</td><td class="n">${r.lots}</td><td class="n">${r.hold?`<span class="r-no">${nf(r.hold)}</span>`:''}</td></tr>`).join(''):'<tr><td colspan="7" class="empty">원재료 없음</td></tr>';
-  $('#tPd tbody').innerHTML=j.pd.length?j.pd.map(r=>`<tr><td>${pnN(r.pn,r.name)}</td><td>${esc(KIND[r.kind]?.[0]||r.kind)}</td><td class="n">${r.wait} / ${nf(r.waitQ)}</td><td class="n"><b>${r.ok} / ${nf(r.okQ)}</b></td><td class="n">${r.hold?`<span class="r-no">${r.hold} / ${nf(r.holdQ)}</span>`:'0'}</td></tr>`).join(''):'<tr><td colspan="5" class="empty">제품 재고 없음</td></tr>';
-  $('#tDev tbody').innerHTML=j.byDev.length?j.byDev.map(d=>`<tr><td>${esc(d.dev)}</td><td>${esc(d.who)}</td><td class="n">${d.n}</td><td class="n">${d.no?`<span class="r-no">${d.no}</span>`:0}</td><td class="n">${esc(String(d.last).slice(5,16))}</td></tr>`).join(''):'<tr><td colspan="5" class="empty">기간 내 작업 없음</td></tr>';
+  $('#tHold tbody').innerHTML=j.holds.length?j.holds.map(h=>`<tr><td>${idLink(h.id)}</td><td>${pnN(h.pn,h.name)}</td><td class="n">${nf(h.qty)} ${esc(h.unit)}</td><td>${esc(h.note)}${esLine(h.note)}</td><td>${esc(h.last)}${stEs(h.last)}</td></tr>`).join(''):'<tr><td colspan="5" class="empty">보류 없음 · Sin retenidos</td></tr>';
+  $('#tRm tbody').innerHTML=j.rm.length?j.rm.map(r=>`<tr><td>${pnN(r.pn,r.name)}</td><td>${esc(KIND[r.kind]?.[0]||r.kind)}</td><td class="n">${nf(r.wh)} ${esc(r.unit)}</td><td class="n">${r.iqc?`<span class="r-warn">${nf(r.iqc)}</span>`:''}</td><td class="n">${nf(r.fl)} ${esc(r.unit)}</td><td class="n">${r.lots}</td><td class="n">${r.hold?`<span class="r-no">${nf(r.hold)}</span>`:''}</td></tr>`).join(''):'<tr><td colspan="7" class="empty">원재료 없음 · Sin MP</td></tr>';
+  $('#tPd tbody').innerHTML=j.pd.length?j.pd.map(r=>`<tr><td>${pnN(r.pn,r.name)}</td><td>${esc(KIND[r.kind]?.[0]||r.kind)}</td><td class="n">${r.wait} / ${nf(r.waitQ)}</td><td class="n"><b>${r.ok} / ${nf(r.okQ)}</b></td><td class="n">${r.hold?`<span class="r-no">${r.hold} / ${nf(r.holdQ)}</span>`:'0'}</td></tr>`).join(''):'<tr><td colspan="5" class="empty">제품 재고 없음 · Sin PT</td></tr>';
+  $('#tDev tbody').innerHTML=j.byDev.length?j.byDev.map(d=>`<tr><td>${esc(d.dev)}</td><td>${esc(d.who)}</td><td class="n">${d.n}</td><td class="n">${d.no?`<span class="r-no">${d.no}</span>`:0}</td><td class="n">${esc(String(d.last).slice(5,16))}</td></tr>`).join(''):'<tr><td colspan="5" class="empty">기간 내 작업 없음 · Sin actividad</td></tr>';
   const rec=recAll?j.recent:j.recent.slice(0,15);$('#recMore').hidden=recAll||j.recent.length<=15;
-  $('#tRec tbody').innerHTML=rec.length?rec.map(h=>`<tr><td class="n">${esc(String(h.at).slice(5,16))}</td><td>${esc(h.dev)}</td><td>${esc(SN[h.stage]||h.stage)}</td><td>${h.id?idLink(h.id):''}</td><td>${esc(h.pn)}</td><td class="n">${esc(h.qty)} ${esc(h.unit)}</td><td><span class="${h.res==='OK'?'r-ok':h.res==='경고'?'r-warn':'r-no'}">${esc(h.res)}</span> ${esc(h.msg)}</td></tr>`).join(''):'<tr><td colspan="7" class="empty">기간 내 작업 없음</td></tr>';
+  $('#tRec tbody').innerHTML=rec.length?rec.map(h=>`<tr><td class="n">${esc(String(h.at).slice(5,16))}</td><td>${esc(h.dev)}</td><td>${esc(SN[h.stage]||h.stage)}${stEs(SN[h.stage]||h.stage)}</td><td>${h.id?idLink(h.id):''}</td><td>${esc(h.pn)}</td><td class="n">${esc(h.qty)} ${esc(h.unit)}</td><td><span class="${h.res==='OK'?'r-ok':h.res==='경고'?'r-warn':'r-no'}">${esc(resB(h.res))}</span> ${esc(h.msg)}${esLine(h.msg)}</td></tr>`).join(''):'<tr><td colspan="7" class="empty">기간 내 작업 없음 · Sin actividad</td></tr>';
   $$('#v-sum [data-find]').forEach(b=>b.onclick=()=>{tab('find');$('#findIn').value=b.dataset.find;find()});
 }
 sumSeg();
@@ -666,68 +748,68 @@ $('#mvMore').onclick=()=>{movAll=true;if(lastMov)renderMov(lastMov)};
 async function loadMov(){
   if(!online()){$('#movAt').textContent=offMsg('인터넷 연결이 끊겨 있습니다 · Sin internet');return}
   $('#movAt').textContent='불러오는 중… · Cargando';
-  try{const j=await api({action:'moves',days:movDays,area:movArea,pn:$('#movPn').value.trim()});renderMov(j)}catch(e){$('#movAt').textContent='불러오기 실패: '+e.message}
+  try{const j=await api({action:'moves',days:movDays,area:movArea,pn:$('#movPn').value.trim()});renderMov(j)}catch(e){$('#movAt').textContent='불러오기 실패 · Error: '+e.message}
 }
 const sumQ=list=>{const o={};(list||[]).forEach(r=>{o[r.unit]=(o[r.unit]||0)+r.qty});return o};
 function renderMov(j){lastMov=j;
-  $('#movAt').textContent=`${j.days===1?'오늘':j.from+' 이후'} 이동 · 재고는 ${j.at} 현재${j.area?' · 구역: '+j.area:''}${j.pn?' · 품번: '+j.pn:''}`;
+  $('#movAt').textContent=`${j.days===1?'오늘 · Hoy':j.from+' 이후 · desde '+j.from} 이동 · 재고는 ${j.at} 현재 · inventario al ${j.at}${j.area?' · 구역 · área: '+j.area:''}${j.pn?' · 품번 · parte: '+j.pn:''}`;
   const fl=(a,b)=>j.flows.find(f=>f.from===a&&f.to===b);
   const card=(a,ext)=>{const st=j.stock[a[0]]||[],q=sumQ(st),lots=st.reduce((m,r)=>m+r.lots,0),sub={};st.forEach(r=>Object.entries(r.sub||{}).forEach(([k,v])=>sub[k]=(sub[k]||0)+v));
-    let body;if(a[2]){const inn=j.flows.filter(f=>f.to===a[0]),out=j.flows.filter(f=>f.from===a[0]);const n=a[0]==='공급사'?out:inn;body=`<div class="aq">${n.reduce((m,f)=>m+f.n,0)}건</div><div class="as">${esc(qtyTxt(n.reduce((o,f)=>{Object.entries(f.qty).forEach(([u,v])=>o[u]=(o[u]||0)+v);return o},{})))} · 기간 내</div>`}
-    else body=`<div class="aq">${esc(qtyTxt(q))}</div><div class="as">${lots}개 Lot·박스${Object.keys(sub).length?' · '+Object.entries(sub).map(([k,v])=>esc(k)+' '+nf(v)).join(' · '):''}</div>`;
+    let body;if(a[2]){const inn=j.flows.filter(f=>f.to===a[0]),out=j.flows.filter(f=>f.from===a[0]);const n=a[0]==='공급사'?out:inn;body=`<div class="aq">${n.reduce((m,f)=>m+f.n,0)}건 · mov.</div><div class="as">${esc(qtyTxt(n.reduce((o,f)=>{Object.entries(f.qty).forEach(([u,v])=>o[u]=(o[u]||0)+v);return o},{})))} · 기간 내 · en el periodo</div>`}
+    else body=`<div class="aq">${esc(qtyTxt(q))}</div><div class="as">${lots}개 Lot·박스 · lotes/cajas${Object.keys(sub).length?' · '+Object.entries(sub).map(([k,v])=>esc(k)+' '+nf(v)).join(' · '):''}</div>`;
     return `<button type="button" class="area${ext?' ext':''}" data-area="${esc(a[0])}" aria-pressed="${movArea===a[0]}"><div class="an">${esc(a[0])}</div><div class="ae">${esc(a[1])}</div>${body}</button>`};
-  const arrow=(a,b)=>{const f=fl(a,b),k=fl(b,a);return `<div class="arw"><b>→ ${f?f.n:0}건</b><span>${f?esc(qtyTxt(f.qty)):''}</span>${k?`<span class="bk">← ${k.n}건 ${esc(qtyTxt(k.qty))}</span>`:''}</div>`};
+  const arrow=(a,b)=>{const f=fl(a,b),k=fl(b,a);return `<div class="arw"><b>→ ${f?f.n:0}건 · mov.</b><span>${f?esc(qtyTxt(f.qty)):''}</span>${k?`<span class="bk">← ${k.n}건 ${esc(qtyTxt(k.qty))}</span>`:''}</div>`};
   let h='';AR.forEach((a,i)=>{h+=card(a,a[2]);if(i<AR.length-1)h+=arrow(a[0],AR[i+1][0])});$('#flowMain').innerHTML=h;
   $('#flowSide').innerHTML=AR2.map(a=>card(a,a[2])).join('');
   const main=new Set(AR.slice(0,-1).map((a,i)=>a[0]+'>'+AR[i+1][0]).concat(AR.slice(1).map((a,i)=>a[0]+'>'+AR[i][0])));
   const ex=j.flows.filter(f=>!main.has(f.from+'>'+f.to));
-  $('#flowEx').innerHTML=ex.length?ex.map(f=>`<span>${esc(f.from)} → ${esc(f.to)} · <b>${f.n}건</b> ${esc(qtyTxt(f.qty))}</span>`).join(''):'<span class="n0">보류·폐기·반품 이동 없음 · Sin movimientos de excepción</span>';
+  $('#flowEx').innerHTML=ex.length?ex.map(f=>`<span>${esc(f.from)} → ${esc(f.to)} (${esc(arN(f.from))} → ${esc(arN(f.to))}) · <b>${f.n}건 · mov.</b> ${esc(qtyTxt(f.qty))}</span>`).join(''):'<span class="n0">보류·폐기·반품 이동 없음 · Sin movimientos de excepción</span>';
   $$('#v-mov [data-area]').forEach(b=>b.onclick=()=>{movArea=movArea===b.dataset.area?'':b.dataset.area;$('#movArea').value=movArea;loadMov()});
   const rows=[];Object.entries(j.stock).forEach(([a,l])=>{if(!movArea||movArea===a)l.forEach(r=>rows.push([a,r]))});
   const order=[...AR,...AR2].map(a=>a[0]);rows.sort((x,y)=>order.indexOf(x[0])-order.indexOf(y[0])||(x[1].pn<y[1].pn?-1:1));
   $('#stkN').textContent=`(${rows.length})`;
-  $('#tStk tbody').innerHTML=rows.length?rows.map(([a,r])=>`<tr><td>${esc(a)}</td><td>${esc(r.pn)}</td><td>${esc(KIND[r.kind]?.[0]||r.kind)}</td><td class="n">${nf(r.qty)} ${esc(r.unit)}</td><td class="n">${r.lots}</td><td>${Object.entries(r.sub||{}).map(([k,v])=>esc(k)+' '+nf(v)).join(' · ')}</td></tr>`).join(''):'<tr><td colspan="6" class="empty">재고 없음 · Sin inventario</td></tr>';
+  $('#tStk tbody').innerHTML=rows.length?rows.map(([a,r])=>`<tr><td>${esc(a)}${arEs(a)}</td><td>${esc(r.pn)}</td><td>${esc(KIND[r.kind]?.[0]||r.kind)}</td><td class="n">${nf(r.qty)} ${esc(r.unit)}</td><td class="n">${r.lots}</td><td>${Object.entries(r.sub||{}).map(([k,v])=>esc(k)+' '+nf(v)).join(' · ')}</td></tr>`).join(''):'<tr><td colspan="6" class="empty">재고 없음 · Sin inventario</td></tr>';
   const lst=movAll?j.list:j.list.slice(0,20);$('#mvMore').hidden=movAll||j.list.length<=20;$('#mvN').textContent=`(${j.list.length}${j.list.length>=300?'+':''})`;
-  $('#tMv tbody').innerHTML=lst.length?lst.map(m=>`<tr><td class="n">${esc(String(m.at).slice(5,16))}</td><td>${esc(SN[m.stage]||m.stage)}</td><td>${m.id?idLink(m.id):''}</td><td>${esc(m.pn)}</td><td>${esc(m.from)} → ${esc(m.to)}</td><td class="n">${nf(m.qty)} ${esc(m.unit)}</td><td>${esc(m.dev)}</td></tr>`).join(''):'<tr><td colspan="7" class="empty">기간 내 이동 없음 · Sin movimientos</td></tr>';
+  $('#tMv tbody').innerHTML=lst.length?lst.map(m=>`<tr><td class="n">${esc(String(m.at).slice(5,16))}</td><td>${esc(SN[m.stage]||m.stage)}${stEs(SN[m.stage]||m.stage)}</td><td>${m.id?idLink(m.id):''}</td><td>${esc(m.pn)}</td><td>${esc(m.from)} → ${esc(m.to)}<i class="es">${esc(arN(m.from))} → ${esc(arN(m.to))}</i></td><td class="n">${nf(m.qty)} ${esc(m.unit)}</td><td>${esc(m.dev)}</td></tr>`).join(''):'<tr><td colspan="7" class="empty">기간 내 이동 없음 · Sin movimientos</td></tr>';
   $$('#tMv [data-find]').forEach(b=>b.onclick=()=>{tab('find');$('#findIn').value=b.dataset.find;find()});
 }
 movSeg();
 
 /* ---------------- lot search & reprint ---------------- */
 let srList=[],srSel=new Set();
-function srBtn(){$('#srPrint').disabled=!srSel.size;if($('#srDel')){$('#srDel').disabled=!srSel.size;$('#srDel').textContent=`선택 Lot 삭제 (${srSel.size})`}$('#srPrint').textContent=`선택 라벨 인쇄 · Imprimir (${srSel.size})`}
+function srBtn(){$('#srPrint').disabled=!srSel.size;if($('#srDel')){$('#srDel').disabled=!srSel.size;$('#srDel').textContent=`선택 Lot 삭제 · Borrar (${srSel.size})`}$('#srPrint').textContent=`선택 라벨 인쇄 · Imprimir (${srSel.size})`}
 async function srGo(){
   const tb=$('#tSr tbody');
-  if(!online()){tb.innerHTML=`<tr><td colspan="7" class="empty">${esc(offMsg('인터넷 연결이 끊겨 있습니다'))}</td></tr>`;return}
+  if(!online()){tb.innerHTML=`<tr><td colspan="7" class="empty">${esc(offMsg('인터넷 연결이 끊겨 있습니다 · Sin internet'))}</td></tr>`;return}
   tb.innerHTML='<tr><td colspan="7" class="empty">검색 중… · Buscando</td></tr>';
   try{const j=await api({action:'search',q:$('#srQ').value.trim(),kind:$('#srKind').value,days:+$('#srDays').value});srList=j.list;srSel=new Set();srBtn();
-    $('#srN').textContent=`${j.total}건${j.total>=200?' (최근 200건까지 표시)':''}`;
-    tb.innerHTML=srList.length?srList.map((L,i)=>`<tr data-i="${i}"><td><input type="checkbox" data-i="${i}" aria-label="선택"></td><td><b>${esc(L.id)}</b></td><td>${pnN(L.pn,L.name)}</td><td class="n">${nf(L.init)} ${esc(L.unit)}</td><td><span class="badge ${esc(L.st)}">${esc(L.st)}</span></td><td class="n">${esc(L.createdAt)}</td><td>${esc(L.dev)}${L.who?' · '+esc(L.who):''}</td></tr>`).join(''):'<tr><td colspan="7" class="empty">결과 없음 · Sin resultados</td></tr>';
+    $('#srN').textContent=`${j.total}건 · resultados${j.total>=200?' (최근 200건 · últimos 200)':''}`;
+    tb.innerHTML=srList.length?srList.map((L,i)=>`<tr data-i="${i}"><td><input type="checkbox" data-i="${i}" aria-label="선택"></td><td><b>${esc(L.id)}</b></td><td>${pnN(L.pn,L.name)}</td><td class="n">${nf(L.init)} ${esc(L.unit)}</td><td><span class="badge ${esc(L.st)}">${esc(stB(L.st))}</span></td><td class="n">${esc(L.createdAt)}</td><td>${esc(L.dev)}${L.who?' · '+esc(L.who):''}</td></tr>`).join(''):'<tr><td colspan="7" class="empty">결과 없음 · Sin resultados</td></tr>';
     $$('#tSr input[type=checkbox]').forEach(c=>c.onchange=()=>{const i=+c.dataset.i;c.checked?srSel.add(i):srSel.delete(i);c.closest('tr').classList.toggle('on',c.checked);srBtn()});
     $$('#tSr tbody tr[data-i]').forEach(tr=>tr.addEventListener('click',e=>{if(e.target.type==='checkbox')return;const l=labOf(srList[+tr.dataset.i]);drawLabel($('#label'),l);manual=[l];$('#lsheet').innerHTML='';$('#label').scrollIntoView({block:'center',behavior:'smooth'})}));
-  }catch(e){tb.innerHTML=`<tr><td colspan="7" class="empty">검색 실패: ${esc(e.message)}</td></tr>`}
+  }catch(e){tb.innerHTML=`<tr><td colspan="7" class="empty">검색 실패 · Error: ${esc(e.message)}</td></tr>`}
 }
 $('#srGo').onclick=srGo;$('#srQ').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();srGo()}});
 $('#srAll').onclick=()=>{const all=srSel.size<srList.length;srSel=new Set(all?srList.map((_,i)=>i):[]);$$('#tSr input[type=checkbox]').forEach(c=>{c.checked=all;c.closest('tr').classList.toggle('on',all)});srBtn()};
 async function apiRaw(body){const r=await fetch(cfg.url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({token:cfg.tok,device:cfg.dev||'',who:cfg.who||'',...body})});return r.json()}
 const admPw=()=>LS.get('sammqr_admin','');
 function admUI(){const on=!!admPw();$('#admOff').hidden=on;$('#admBox').hidden=!on;$('#srDel').hidden=!on;srBtn()}
-$('#admOn').onclick=async()=>{const pw=$('#admPw').value.trim();if(!pw)return;if(!online()){toast(offMsg('인터넷 연결이 끊겨 있습니다'));return}
-  try{const j=await apiRaw({action:'admin',pw});if(j.ok){LS.set('sammqr_admin',pw);$('#admPw').value='';admUI();toast('관리자 모드 켜짐 (이 단말만)')}else toast('비밀번호가 틀립니다')}catch(e){toast('확인 실패: '+e.message)}};
-$('#admOffBtn').onclick=()=>{LS.set('sammqr_admin','');admUI();toast('관리자 모드 꺼짐')};
+$('#admOn').onclick=async()=>{const pw=$('#admPw').value.trim();if(!pw)return;if(!online()){toast(offMsg('인터넷 연결이 끊겨 있습니다 · Sin internet'));return}
+  try{const j=await apiRaw({action:'admin',pw});if(j.ok){LS.set('sammqr_admin',pw);$('#admPw').value='';admUI();toast('관리자 모드 켜짐 (이 단말만) · Modo administrador activo')}else toast('비밀번호가 틀립니다 · Contraseña incorrecta')}catch(e){toast('확인 실패 · Error: '+e.message)}};
+$('#admOffBtn').onclick=()=>{LS.set('sammqr_admin','');admUI();toast('관리자 모드 꺼짐 · Modo administrador desactivado')};
 $('#srDel').onclick=async()=>{
   const ids=[...srSel].map(i=>srList[i].id);if(!ids.length)return;
-  const reason=prompt(`선택한 ${ids.length}건을 삭제합니다.\n${ids.slice(0,5).join(', ')}${ids.length>5?' …':''}\n\n삭제 사유를 입력하세요 (예: 테스트 데이터)`,'테스트 데이터');
+  const reason=prompt(`선택한 ${ids.length}건을 삭제합니다 · Se borrarán ${ids.length}\n${ids.slice(0,5).join(', ')}${ids.length>5?' …':''}\n\n삭제 사유를 입력하세요 · Motivo del borrado`,'테스트 데이터 · datos de prueba');
   if(reason==null||!reason.trim())return;
   let j=await apiRaw({action:'del',pw:admPw(),ids,reason:reason.trim()}).catch(e=>({ok:false,msg:e.message}));
-  if(!j.ok&&j.needCascade){if(!confirm(j.msg+'\n\n이 박스들도 함께 삭제할까요?'))return;j=await apiRaw({action:'del',pw:admPw(),ids,reason:reason.trim(),cascade:true}).catch(e=>({ok:false,msg:e.message}))}
+  if(!j.ok&&j.needCascade){if(!confirm(j.msg+'\n'+esMsg(j.msg)+'\n\n이 박스들도 함께 삭제할까요? · ¿Borrar también estas cajas?'))return;j=await apiRaw({action:'del',pw:admPw(),ids,reason:reason.trim(),cascade:true}).catch(e=>({ok:false,msg:e.message}))}
   if(j.err==='pw'){LS.set('sammqr_admin','');admUI()}
-  toast(j.ok?j.msg:'삭제 실패: '+(j.msg||j.err||'오류'));if(j.ok)srGo()};
+  toast(j.ok?j.msg+' · '+esMsg(j.msg):'삭제 실패 · Error: '+(j.msg||j.err||'오류')+' '+esMsg(j.msg));if(j.ok)srGo()};
 $('#srPrint').onclick=()=>{const labs=[...srSel].sort((a,b)=>a-b).map(i=>labOf(srList[i]));if(labs.length)printLabels(labs)};
 
 /* ---------------- misc ---------------- */
-$('#csvCopy').onclick=async()=>{const csv=[['time','stage','id','qty','result','message'],...feed.map(f=>[f.at,SN[f.stage]||f.stage,f.id,f.qty,f.res,f.msg])].map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');try{await navigator.clipboard.writeText(csv);toast('복사됨 — 엑셀에 붙여넣기')}catch{toast('복사 불가')}};
-let armed=0;$('#feedClr').onclick=()=>{if(Date.now()-armed>3000){armed=Date.now();toast('한 번 더 누르면 삭제');return}feed=[];LS.set('q3_feed',feed);renderFeed();toast('삭제됨')};
+$('#csvCopy').onclick=async()=>{const csv=[['time','stage','id','qty','result','message'],...feed.map(f=>[f.at,SN[f.stage]||f.stage,f.id,f.qty,f.res,f.msg])].map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');try{await navigator.clipboard.writeText(csv);toast('복사됨 — 엑셀에 붙여넣기 · Copiado: pegue en Excel')}catch{toast('복사 불가 · No se pudo copiar')}};
+let armed=0;$('#feedClr').onclick=()=>{if(Date.now()-armed>3000){armed=Date.now();toast('한 번 더 누르면 삭제 · Presione otra vez para borrar');return}feed=[];LS.set('q3_feed',feed);renderFeed();toast('삭제됨 · Borrado')};
 const tabs=['work','sum','mov','find','lab','set'];
 function tab(k){tabs.forEach(x=>{$('#t-'+x).setAttribute('aria-selected',x===k);$('#v-'+x).hidden=x!==k});if(k==='work')$('#gun').focus();if(k==='find')$('#findIn').focus();if(k==='lab'&&!manual.length)genManual();clearInterval(sumT);clearInterval(movT);if(k==='sum'){loadSum();sumT=setInterval(()=>{if(!document.hidden)loadSum()},60000)}if(k==='mov'){movAll=false;loadMov();movT=setInterval(()=>{if(!document.hidden)loadMov()},60000)}}
 tabs.forEach(x=>$('#t-'+x).onclick=()=>tab(x));
@@ -735,7 +817,7 @@ if('serviceWorker' in navigator&&location.protocol!=='file:'&&window.top===windo
 
 showCfg();setStage(stage);renderFeed();setTimeout(flush,1500);
 admUI();
-if(!cfg.url)setTimeout(()=>toast('처음 사용: 설정 QR을 스캔하거나 설정 탭에서 연동하세요'),800);
+if(!cfg.url)setTimeout(()=>toast('처음 사용: 설정 QR을 스캔하거나 설정 탭에서 연동하세요 · Primer uso: escanee el QR de configuración o vaya a Ajustes'),800);
 }
 </script>
 </body>
