@@ -310,7 +310,7 @@ td a,td button.lnk{color:inherit;font:inherit;background:none;border:0;padding:0
       <p class="hint">시트(공용 기록)는 지워지지 않습니다. 이 단말에 보이는 목록만 지웁니다.<br>La hoja compartida no se borra; solo la lista de este equipo.</p>
       <h3 style="margin-top:20px">관리자 모드 · Modo administrador <span style="font-weight:500">(테스트 데이터 삭제 · borrar datos de prueba)</span></h3>
       <div id="admOff"><div class="scanbar"><input id="admPw" type="password" placeholder="관리자 비밀번호 · Contraseña" autocomplete="off"><button class="b" type="button" id="admOn">켜기 · Activar</button></div>
-      <p class="hint">비밀번호를 넣은 이 단말에서만 라벨 탭 → Lot 검색 목록에 [선택 Lot 삭제] 버튼이 나타납니다.<br>Solo en este equipo aparece el botón [Borrar] en Etiquetas → búsqueda de lotes.</p></div>
+      <p class="hint">비밀번호를 넣은 이 단말에서만 삭제 버튼이 나타납니다: ① 작업 탭 발행 직후 [이번 발행분 삭제] ② 조회 탭 [이 Lot 삭제] ③ 라벨 탭 Lot 검색 [선택 Lot 삭제].<br>Solo en este equipo aparecen botones [Borrar]: tras emitir en Operación, en Consulta y en la búsqueda de Etiquetas.</p></div>
       <div id="admBox" hidden><p class="hint" style="color:#7a1010;font-weight:700;margin-top:0">● 관리자 모드 켜짐 — 이 단말에서만 삭제 가능 · Activo solo en este equipo</p><div class="btns" style="margin-top:0"><button class="b alt" type="button" id="admOffBtn">관리자 모드 끄기 · Desactivar</button></div>
       <p class="hint">삭제하면 Lot과 그 거래기록이 시트에서 빠지고 <b>삭제기록</b> 탭에 보관됩니다. 같은 번호는 다시 발급되지 않습니다.<br>Al borrar, el lote y sus registros pasan a la pestaña 삭제기록 de la hoja; el número no se vuelve a usar.</p></div>
       <h3 style="margin-top:20px">단계별 규칙 · Reglas</h3>
@@ -623,8 +623,9 @@ async function find(){
   $('#findCard').innerHTML='<div class="card"><div class="verdict">조회 중… · Buscando</div></div>';
   try{const j=await api({action:'lookup',id});const L=j.lot;
     if(!L){$('#findCard').innerHTML=`<div class="card no"><div class="verdict">미등록 · No registrado</div><div class="big">${esc(id)}</div><div class="msg">등록되지 않은 ID입니다 · ID no registrado</div></div>`}
-    else $('#findCard').innerHTML=`<div class="card"><div class="verdict">${esc(KIND[L.kind]?.[0]||L.kind)}</div><div class="big">${esc(L.id)}</div><dl><dt>상태 <i class="es">Estado</i></dt><dd><span class="badge ${esc(L.st)}">${esc(stB(L.st))}</span></dd><dt>품번 <i class="es">No. parte</i></dt><dd>${esc(L.pn)}</dd>${L.name?`<dt>품명 <i class="es">Descripción</i></dt><dd>${esc(L.name)}</dd>`:''}<dt>최초 수량 <i class="es">Cant. inicial</i></dt><dd>${esc(L.init)} ${esc(L.unit)}</dd><dt>창고 / 현장 <i class="es">Almacén / piso</i></dt><dd>${esc(L.wh)} / ${esc(L.fl)} ${esc(L.unit)}</dd>${L.link?`<dt>원재료 Lot <i class="es">Lote MP</i></dt><dd>${esc(L.link)}</dd>`:''}${L.note?`<dt>비고 <i class="es">Nota</i></dt><dd>${esc(L.note)}</dd>`:''}</dl><div class="btns"><button class="b alt" type="button" id="rePrint">라벨 재발행</button></div></div>`;
+    else $('#findCard').innerHTML=`<div class="card"><div class="verdict">${esc(KIND[L.kind]?.[0]||L.kind)}</div><div class="big">${esc(L.id)}</div><dl><dt>상태 <i class="es">Estado</i></dt><dd><span class="badge ${esc(L.st)}">${esc(stB(L.st))}</span></dd><dt>품번 <i class="es">No. parte</i></dt><dd>${esc(L.pn)}</dd>${L.name?`<dt>품명 <i class="es">Descripción</i></dt><dd>${esc(L.name)}</dd>`:''}<dt>최초 수량 <i class="es">Cant. inicial</i></dt><dd>${esc(L.init)} ${esc(L.unit)}</dd><dt>창고 / 현장 <i class="es">Almacén / piso</i></dt><dd>${esc(L.wh)} / ${esc(L.fl)} ${esc(L.unit)}</dd>${L.link?`<dt>원재료 Lot <i class="es">Lote MP</i></dt><dd>${esc(L.link)}</dd>`:''}${L.note?`<dt>비고 <i class="es">Nota</i></dt><dd>${esc(L.note)}</dd>`:''}</dl><div class="btns"><button class="b alt" type="button" id="rePrint">라벨 재발행 · Reimprimir</button>${admPw()?`<button class="b" type="button" id="findDel" style="background:#7a1010;border-color:#7a1010;color:#fff">이 Lot 삭제 · Borrar (관리자)</button>`:''}</div></div>`;
     if(L)$('#rePrint').onclick=()=>printLabels([labOf(L)]);
+    if(L&&$('#findDel'))$('#findDel').onclick=()=>admDel([L.id],r=>{$('#findCard').innerHTML=`<div class="card warn"><div class="verdict">삭제됨 · Borrado</div><div class="big">${esc(L.id)}</div><div class="msg">${esc(r.msg)}</div>${esLine(r.msg)}</div>`;$('#hist tbody').innerHTML='';$('#kids').innerHTML=''});
     $('#hist tbody').innerHTML=j.hist.length?j.hist.map(h=>`<tr><td class="n">${esc(String(h.at).slice(5,16))}</td><td>${esc(h.stage)}${stEs(h.stage)}</td><td>${esc(h.id)}</td><td class="n">${esc(h.qty)} ${esc(h.unit)}</td><td>${esc(h.ref)}</td><td><span class="${h.res==='OK'?'r-ok':h.res==='경고'?'r-warn':'r-no'}">${esc(resB(h.res))}</span> ${esc(h.msg)}${esLine(h.msg)}</td></tr>`).join(''):'<tr><td colspan="6" class="empty">이력 없음 · Sin historial</td></tr>';
     $('#kids').innerHTML=j.children.length?`<h3 style="margin-top:16px">이 원재료가 투입된 박스 · Cajas con este material (${j.children.length})</h3><div class="chips">${j.children.map(c=>`<span class="chip" style="padding-right:12px">${esc(c.id)} · ${esc(c.pn)} · ${esc(stB(c.st))}</span>`).join('')}</div>`:'';
   }catch(e){$('#findCard').innerHTML=`<div class="card no"><div class="msg">조회 실패 · Error: ${esc(e.message)}</div></div>`}
@@ -691,10 +692,11 @@ async function printLabels(labs){
   const pr=$('#print');pr.innerHTML=html;await Promise.all([...pr.querySelectorAll('img')].map(i=>i.decode().catch(()=>{})));window.print();
 }
 function newLabelsUI(labs){
-  const w=$('#newLabels');w.innerHTML=`<h3 style="margin-top:18px">발행된 라벨 ${labs.length}장 · Etiquetas</h3><div class="btns" style="margin-top:8px"><button class="b red" type="button" id="nlPrint">라벨 인쇄 · Imprimir</button></div><div class="labels"></div>`;
+  const w=$('#newLabels');w.innerHTML=`<h3 style="margin-top:18px">발행된 라벨 ${labs.length}장 · Etiquetas</h3><div class="btns" style="margin-top:8px"><button class="b red" type="button" id="nlPrint">라벨 인쇄 · Imprimir</button>${admPw()?`<button class="b" type="button" id="nlDel" style="background:#7a1010;border-color:#7a1010;color:#fff">이번 발행분 삭제 · Borrar (관리자)</button>`:''}</div><div class="labels"></div>`;
   const box=w.querySelector('.labels');labs.slice(0,12).forEach(l=>box.appendChild(canvasOf(l)));
   if(labs.length>12)box.insertAdjacentHTML('beforeend',`<p class="hint">외 ${labs.length-12}장 · y ${labs.length-12} más</p>`);
   $('#nlPrint').onclick=()=>printLabels(labs);
+  if($('#nlDel'))$('#nlDel').onclick=()=>admDel(labs.map(l=>l.id),r=>{w.innerHTML=`<p class="hint" style="color:#7a1010;font-weight:700">${esc(r.msg)}<br>${esc(esMsg(r.msg))}</p>`;$('#res').className='card';$('#res').innerHTML='<div class="empty">삭제됨 · Borrado</div>'});
 }
 /* manual labels */
 const bump=(id,k)=>{const m=id.match(/^(.*?)(\d+)$/);if(!m)return k?id+'-'+(k+1):id;return m[1]+String(+m[2]+k).padStart(m[2].length,'0')};
@@ -803,14 +805,15 @@ function admUI(){const on=!!admPw();$('#admOff').hidden=on;$('#admBox').hidden=!
 $('#admOn').onclick=async()=>{const pw=$('#admPw').value.trim();if(!pw)return;if(!online()){toast(offMsg('인터넷 연결이 끊겨 있습니다 · Sin internet'));return}
   try{const j=await apiRaw({action:'admin',pw});if(j.ok){LS.set('sammqr_admin',pw);$('#admPw').value='';admUI();toast('관리자 모드 켜짐 (이 단말만) · Modo administrador activo')}else toast('비밀번호가 틀립니다 · Contraseña incorrecta')}catch(e){toast('확인 실패 · Error: '+e.message)}};
 $('#admOffBtn').onclick=()=>{LS.set('sammqr_admin','');admUI();toast('관리자 모드 꺼짐 · Modo administrador desactivado')};
-$('#srDel').onclick=async()=>{
-  const ids=[...srSel].map(i=>srList[i].id);if(!ids.length)return;
+async function admDel(ids,after){
+  if(!ids.length||!admPw())return;
   const reason=prompt(`선택한 ${ids.length}건을 삭제합니다 · Se borrarán ${ids.length}\n${ids.slice(0,5).join(', ')}${ids.length>5?' …':''}\n\n삭제 사유를 입력하세요 · Motivo del borrado`,'테스트 데이터 · datos de prueba');
   if(reason==null||!reason.trim())return;
   let j=await apiRaw({action:'del',pw:admPw(),ids,reason:reason.trim()}).catch(e=>({ok:false,msg:e.message}));
   if(!j.ok&&j.needCascade){if(!confirm(j.msg+'\n'+esMsg(j.msg)+'\n\n이 박스들도 함께 삭제할까요? · ¿Borrar también estas cajas?'))return;j=await apiRaw({action:'del',pw:admPw(),ids,reason:reason.trim(),cascade:true}).catch(e=>({ok:false,msg:e.message}))}
   if(j.err==='pw'){LS.set('sammqr_admin','');admUI()}
-  toast(j.ok?j.msg+' · '+esMsg(j.msg):'삭제 실패 · Error: '+(j.msg||j.err||'오류')+' '+esMsg(j.msg));if(j.ok)srGo()};
+  toast(j.ok?j.msg+' · '+esMsg(j.msg):'삭제 실패 · Error: '+(j.msg||j.err||'오류')+' '+esMsg(j.msg));if(j.ok&&after)after(j)}
+$('#srDel').onclick=()=>admDel([...srSel].map(i=>srList[i].id),()=>srGo());
 $('#srPrint').onclick=()=>{const labs=[...srSel].sort((a,b)=>a-b).map(i=>labOf(srList[i]));if(labs.length)printLabels(labs)};
 
 /* ---------------- misc ---------------- */
