@@ -548,10 +548,16 @@ function tally(r,qty){const t=sess[stage]=sess[stage]||{n:0,qty:0,no:0};if(r.ok)
 /* ---------------- scanning ---------------- */
 function parseCode(t){t=fixKb(String(t).trim());const p=t.split('|');if(p[0]==='SAMM'&&p.length>3)return{type:p[2],id:p[3],pn:p[4]||''};return{type:'',id:t}}
 let lastT='',lastAt=0;
-// 스캐너 건이 스페인어/중남미 키보드 배열로 입력하면 기호가 바뀜 (| → ] 또는 Ç, - → ', / → -, _ → ?, : → Ñ) — 원래 문자로 복원
+// 스캐너 건과 단말의 키보드 언어가 다르면 기호가 바뀜 (예: | → ] · Ç · `, - → ' · /) — 원래 문자로 복원
+// US2LA: 스캐너가 영어(US) 키를 보냈을 때 중남미 스페인어 배열 단말에 찍히는 문자, US2ES: 스페인(스페인) 배열
+const US2LA={'|':']','-':"'",'/':'-','_':'?','?':'_',':':'Ñ',';':'ñ',"'":'{','"':'[','\\':'}','[':'´','{':'¨',']':'+','}':'*','=':'¿','+':'¡','`':'|','~':'°','@':'"','^':'&','&':'/','*':'(','(':')',')':'=','>':':','<':';'};
+const US2ES={'|':'Ç','\\':'ç','-':"'",'_':'?','/':'-','?':'_',':':'Ñ',';':'ñ',"'":'´','"':'¨','[':'`','{':'^',']':'+','}':'*','=':'¡','+':'¿','`':'º','~':'ª','@':'"','#':'·','^':'&','&':'/','*':'(','(':')',')':'=','>':':','<':';'};
+const inv=m=>Object.fromEntries(Object.entries(m).map(([k,v])=>[v,k]));
+const KB_FIX={']':inv(US2LA),'Ç':inv(US2ES),'`':US2LA};
 function fixKb(t){
-  if(/^SAMM(CFG)?[\]Ç]/i.test(t))return t.replace(/[\]Ç]/g,'|').replace(/-/g,'/').replace(/'/g,'-').replace(/\?/g,'_').replace(/Ñ/g,':');
-  if(/^(RM|FG|SF|PLT)'\d{8}'\d+$/i.test(t))return t.replace(/'/g,'-');
+  const m=t.match(/^SAMM(CFG)?(.)/i);
+  if(m&&KB_FIX[m[2]]){const map=KB_FIX[m[2]];return [...t].map(c=>map[c]??c).join('')}
+  if(/^(RM|FG|SF|PLT)['/]\d{8}['/]\d+$/i.test(t))return t.replace(/['/]/g,'-');
   return t}
 function route(t,src){
   t=fixKb(String(t||'').trim());if(!t)return;
