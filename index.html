@@ -546,10 +546,15 @@ function renderTot(){const t=sess[stage];$('#tot').innerHTML=t?`<span><b>${t.n}<
 function tally(r,qty){const t=sess[stage]=sess[stage]||{n:0,qty:0,no:0};if(r.ok){t.n++;t.qty=Math.round((t.qty+(Number(qty)||0))*1000)/1000}else if(r.ok===false)t.no++;renderTot()}
 
 /* ---------------- scanning ---------------- */
-function parseCode(t){t=t.trim();const p=t.split('|');if(p[0]==='SAMM'&&p.length>3)return{type:p[2],id:p[3],pn:p[4]||''};return{type:'',id:t}}
+function parseCode(t){t=fixKb(String(t).trim());const p=t.split('|');if(p[0]==='SAMM'&&p.length>3)return{type:p[2],id:p[3],pn:p[4]||''};return{type:'',id:t}}
 let lastT='',lastAt=0;
+// 스캐너 건이 스페인어/중남미 키보드 배열로 입력하면 기호가 바뀜 (| → ] 또는 Ç, - → ', / → -, _ → ?, : → Ñ) — 원래 문자로 복원
+function fixKb(t){
+  if(/^SAMM(CFG)?[\]Ç]/i.test(t))return t.replace(/[\]Ç]/g,'|').replace(/-/g,'/').replace(/'/g,'-').replace(/\?/g,'_').replace(/Ñ/g,':');
+  if(/^(RM|FG|SF|PLT)'\d{8}'\d+$/i.test(t))return t.replace(/'/g,'-');
+  return t}
 function route(t,src){
-  t=String(t||'').trim();if(!t)return;
+  t=fixKb(String(t||'').trim());if(!t)return;
   if(t.startsWith('SAMMCFG|')){const p=t.split('|');cfg={...cfg,url:p[1]||'',tok:p[2]||''};saveCfg();showCfg();toast('시트 연동 설정 완료 — 설정 탭에서 단말 이름 입력 · Conectado: ponga el nombre del equipo en Ajustes');sound('ok');return}
   const now=Date.now();if(t===lastT&&now-lastAt<(src==='cam'?4000:800))return;lastT=t;lastAt=now;
   if(!$('#v-sum').hidden||!$('#v-mov').hidden)tab('find');
